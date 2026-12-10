@@ -50,6 +50,7 @@ Numbers are plain JSON integers (addresses too, not hex strings). Sizes are byte
 | `offset` | int, optional | offset inside `section` (object mode) or frame offset (stack) |
 | `location` | Location | see below |
 | `location_detail` | string | short text for the tooltip, e.g. `"DW_OP_fbreg -12"`, `"r0"`, `"0x20000004"`, `".rodata.str1.1 + 0x9"` |
+| `symbol` | string, optional | symbol-table name it was matched to (`calls.0` gcc, `example.calls` clang); additive field, renderer may ignore |
 | `inferred` | bool | true when not proven by DWARF/symbols: heap chips, literals matched only by content |
 | `faded` | bool | true for optimised away / not emitted (render as faded chip) |
 | `badge` | string, optional | `"loclist"` = register or stack, changes during the function |

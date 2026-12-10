@@ -99,6 +99,8 @@ def _placement_dict(p: Placement) -> dict:
          "inferred": False, "faded": p.block == "optimised", "volatile": p.volatile, "source": p.source}
     if p.scope:
         d["scope"] = p.scope
+    if getattr(p, "symbol", None) and p.block != "optimised":
+        d["symbol"] = p.symbol
     if p.addr is not None and p.block not in ("stack", "registers", "optimised"):
         d["addr"] = p.addr
     if p.offset is not None and p.block != "optimised" and p.block != "registers":
@@ -280,7 +282,7 @@ def build_model(binaries: list[Binary], source: str, *, compiler: str, cc: str, 
     if mode == "elf":
         for e in sections:
             lma = _lma(binaries[0], e)
-            if lma is not None and lma != e["addr"]:
+            if lma is not None and lma != e["addr"] and e["type"] == "PROGBITS":
                 e["lma"] = lma
     model = {"schema": SCHEMA, "file": os.path.basename(source), "path": os.path.abspath(source),
              "lines": lines, "mode": mode, "compiler": compiler, "cc": cc, "cpu": cpu, "opt": opt,

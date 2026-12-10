@@ -39,6 +39,10 @@ def classify_section(name: str, flags: int, nobits: bool) -> tuple[str, str]:
         return ".rodata", "FLASH"
     if n.startswith(".data") and n != ".data_init" or n.startswith(".sdata"):
         return ".data", "RAM"
+    if re.match(r"^\.?_?heap\b|^\.heap", n, re.I):
+        return "heap", "RAM"
+    if re.match(r"^\.?_?stack\b|^\.stack", n, re.I) and n != "._user_heap_stack":
+        return "stack", "RAM"
     if _BY_FLAGS.match(n):
         if flags & SHF_EXECINSTR:
             return ".text", "FLASH"
@@ -555,6 +559,7 @@ class DwarfReader:
             s = b.section_for_addr(addr)
             p.section = s.name if s else ""
             p.addr = addr
+        p.symbol = sym.name if sym is not None else None
         if sym is not None:
             p.size = sym.size
             p.source = "dwarf+symtab"
