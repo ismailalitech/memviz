@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memviz"
+version = "0.1.0"
+description = "Animated view of where every C variable lives in an MCU's memory, from real DWARF and symbols"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = ["pyelftools>=0.30"]
+
+[project.optional-dependencies]
+video = ["playwright>=1.40"]
+verify = ["pyocd>=0.36"]
+test = ["pytest>=7"]
+
+[project.scripts]
+memviz = "memviz.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+memviz = ["stubs/*.h", "render/*", "boards/*/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
