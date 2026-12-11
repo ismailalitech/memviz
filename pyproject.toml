@@ -14,7 +14,7 @@ dependencies = ["pyelftools>=0.30"]
 [project.optional-dependencies]
 video = ["playwright>=1.40"]
 verify = ["pyocd>=0.36", "unicorn>=2.0"]
-test = ["pytest>=7"]
+test = ["pytest>=7", "Pillow>=9"]
 
 [project.scripts]
 memviz = "memviz.cli:main"
