@@ -222,7 +222,13 @@ function layoutTitle() {
     }
   }
   t.subtitle = sub;
-  t.badge = MODEL.verify && MODEL.verify.passed === true ? ('verified on ' + (MODEL.verify.board || 'board')) : null;
+  // Badge only for a passed run with at least one passed check and no failed check;
+  // skipped checks are counted in the badge, never hidden.
+  const v = MODEL.verify;
+  const checks = (v && v.checks) || [];
+  const okRun = v && v.passed === true && checks.length > 0 && checks.every(c => c.ok !== false);
+  const nSkip = v && Array.isArray(v.skipped) ? v.skipped.length : 0;
+  t.badge = okRun ? ('verified on ' + (v.board || 'board') + (nSkip ? ' (' + nSkip + ' skipped)' : '')) : null;
   return t;
 }
 
@@ -486,6 +492,13 @@ function drawStatic() {
     el('circle', { cx: bx + 22, cy: by + 20, r: 11, fill: '#0B6E4F' }, g);
     el('path', { d: `M${bx + 16.5},${by + 20.5} l4,4 l7.5,-8.5`, fill: 'none', stroke: '#fff', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
     text(g, bx + 42, by + 27, ti.badge, { 'font-family': SANS, 'font-size': 20, 'font-weight': 700, fill: '#0B6E4F' });
+    g.addEventListener('mouseenter', ev => {
+      const v = MODEL.verify, ck = v.checks || [], sk = v.skipped || [];
+      showTip(ev, '<b>' + esc(v.board || '') + '</b><br><span class="k">probe</span> ' + esc(v.probe || '?') +
+        '<br>' + ck.filter(c => c.ok).length + ' / ' + ck.length + ' checks passed' +
+        (sk.length ? '<br><span class="k">skipped:</span> ' + sk.map(x => esc(x.decl) + (x.reason ? ' (' + esc(x.reason) + ')' : '')).join(', ') : ''));
+    });
+    g.addEventListener('mouseleave', hideTip);
     subMax = bx - 20 - 66;
     L.badge = { x: bx, y: by, w: bw, h: 40 };
   }

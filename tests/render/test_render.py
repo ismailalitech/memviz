@@ -166,6 +166,14 @@ def test_badge_only_when_verified(open_model):
     assert page2.query_selector("#badge") is None
     page3 = open_model(load("example"))
     assert page3.query_selector("#badge") is None
+    m4 = copy.deepcopy(m)
+    m4["verify"]["skipped"] = [{"decl": "local", "reason": "value only in a register"},
+                               {"decl": "dyn", "reason": "function never called"}]
+    page4 = open_model(m4)
+    assert "(2 skipped)" in page4.text_content("#badge")
+    m5 = copy.deepcopy(m)
+    m5["verify"]["checks"][0]["ok"] = False  # inconsistent input: never show a false 'verified'
+    assert open_model(m5).query_selector("#badge") is None
 
 
 def test_compare_marks_diffs(open_model):

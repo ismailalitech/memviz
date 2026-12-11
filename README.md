@@ -137,6 +137,12 @@ SKIPPED and switch on automatically when they are installed.
   Locals kept in registers at -O2 and functions that were fully inlined are reported
   as skipped, not checked. The FRDM-RW612 board definition is not enabled yet (external
   FlexSPI boot flash).
+* Rendering: the slide is a fixed 1080x1350 layout; `--size` only scales the MP4.
+  Declarations that were removed (not emitted / optimised away) are struck through in
+  the code instead of getting a chip. Long files show only the declaration lines that
+  fit (`--lines` picks another range), and full blocks fold extra chips into "+N more"
+  (hover lists them). GIF/MP4 export needs Playwright, a local Chrome/Chromium and
+  ffmpeg, and takes a few minutes (one frame at a time).
 
 ## License
 
