@@ -63,7 +63,8 @@ Numbers are plain JSON integers (addresses too, not hex strings). Sizes are byte
 
 `{"type": T, ...}` where T is:
 - `"memory"` - static storage; plus `section`, `addr` or `offset` above.
-- `"stack"` - `{"type":"stack","base":"fbreg"|"sp"|"r7","offset":-12}`
+- `"stack"` - `{"type":"stack","base":"fbreg"|"sp"|"r7","offset":-12}`; with `base: "fbreg"` an
+  additive `"frame_base"` (`"r7"`, `"CFA"`, `"sp+0"`) says what the offset is relative to.
 - `"register"` - `{"type":"register","reg":"r3"}`
 - `"loclist"` - `{"type":"loclist","first":<Location of the first range>}` (badge `loclist`)
 - `"optimised"` - `{"type":"optimised","const_value":10}` (`const_value` optional)
@@ -109,4 +110,7 @@ section, region, size or location type differ.
 ```
 `kind`: `data_init`, `bss_zero`, `rodata_bytes`, `literal_bytes`, `stack_local`,
 `heap_range`, `param_register`. `expected`/`read` are lowercase hex byte strings in
-memory order.
+memory order, except `heap_range`: `expected` is `"<lo>-<hi>"` (linker heap, hex) and
+`read` the pointer value (hex). `addr` is null for a value read from a register.
+Optional per check: `note` (e.g. `"arrived in r0"`). Optional on the block:
+`skipped: [{"decl", "reason"}]` (e.g. function never called, value only in a register).

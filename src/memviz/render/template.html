@@ -90,6 +90,7 @@ function fmtB(n) {
   if (n == null) return '?';
   if (n < 1024) return n + ' B';
   const k = n / 1024;
+  if (k >= 1024) { const mb = k / 1024; return (mb >= 100 ? Math.round(mb) : Math.round(mb * 10) / 10) + ' MB'; }
   return (k >= 100 ? Math.round(k) : Math.round(k * 10) / 10) + ' kB';
 }
 function hex(a) { const h = (a >>> 0).toString(16).toUpperCase().padStart(8, '0'); return '0x' + h.slice(0, 4) + ' ' + h.slice(4); }
@@ -247,10 +248,11 @@ function selectRows(cardTop, cardH) {
     for (let i = 0; i < sel.length; i++) {
       const l = sel[i];
       const gapBefore = l.n - prev - 1;
-      const need = (gapBefore > 0 ? gh : 0) + lh;
+      const need = (gapBefore === 1 && !OPTS.onlyDecls ? lh : gapBefore >= 1 ? gh : 0) + lh;
       // keep room for a final gap row
       if (used + need + gh > avail) break;
-      if (gapBefore > 0) { rows.push({ type: 'gap', count: gapBefore, h: gh }); used += gh; }
+      if (gapBefore === 1 && !OPTS.onlyDecls) { const g1 = lines.find(x => x.n === prev + 1); if (g1) { rows.push({ type: 'line', n: g1.n, text: g1.text, h: lh }); used += lh; } }
+      else if (gapBefore >= 1) { rows.push({ type: 'gap', count: gapBefore, h: gh }); used += gh; }
       rows.push({ type: 'line', n: l.n, text: l.text, h: lh }); used += lh;
       prev = l.n;
     }
@@ -279,7 +281,7 @@ function doLayout() {
   L.rows = cs.rows; L.lh = cs.lh; L.codeFs = cs.fs;
   L.codeFont = '400 ' + cs.fs + 'px ' + MONO;
   L.codeX = card.x + 64;
-  L.codeMaxW = card.x + card.w - 44 - L.codeX;
+  L.codeMaxW = card.x + card.w - 66 - L.codeX;  // leave room for up to 3 gutter dots
   const shownLines = new Set(L.rows.filter(r => r.type === 'line').map(r => r.n));
 
   const map = L.map = { x: 556, w: 484, y: top, bot: bot };
@@ -657,8 +659,9 @@ function drawFree(parent) {
   text(parent, f.x + f.w / 2, cy + 6, s, { 'font-family': SANS, 'font-size': 18, 'font-weight': 600, fill: '#7D89A8', 'text-anchor': 'middle' });
 }
 
+let chipOrd = 0;
 function chipNode(parent, label, sty, faded) {
-  const g = el('g', { class: 'chip' }, parent);
+  const g = el('g', { class: 'chip', 'data-ord': chipOrd++ }, parent);
   const w = chipW(label);
   const glow = el('rect', { x: -4, y: -4, width: w + 8, height: CHIP_H + 8, rx: 11, fill: 'none', stroke: sty.b, 'stroke-width': 4, opacity: 0 }, g);
   const red = el('rect', { x: -4, y: -4, width: w + 8, height: CHIP_H + 8, rx: 11, fill: 'none', stroke: RED, 'stroke-width': 3.5, opacity: 0 }, g);
@@ -712,7 +715,7 @@ function makeChip(it) {
 }
 function makeMore(b) {
   const e = b.moreEntry;
-  const g = el('g', { class: 'chip' }, G.chips);
+  const g = el('g', { class: 'chip', 'data-ord': chipOrd++ }, G.chips);
   const w = e.w;
   el('rect', { x: 0, y: 0, width: w, height: CHIP_H, rx: 8, fill: '#fff', stroke: b.sty.b, 'stroke-width': 2 }, g);
   e.t = text(g, w / 2, 22, '', { 'font-family': MONO, 'font-size': 18, 'font-weight': 600, fill: b.sty.b, 'text-anchor': 'middle' });
@@ -781,8 +784,9 @@ function arcPoint(a, b, u) {
   const v = 1 - u;
   return { x: v * v * a.x + 2 * v * u * cx + u * u * b.x, y: v * v * a.y + 2 * v * u * cy + u * u * b.y };
 }
+let chipsDirty = false;
 function setNode(n, x, y, op, parent) {
-  if (n.g.parentNode !== parent) parent.appendChild(n.g);
+  if (n.g.parentNode !== parent) { parent.appendChild(n.g); if (parent === G.chips) chipsDirty = true; }
   n.g.setAttribute('transform', `translate(${x.toFixed(2)},${y.toFixed(2)})`);
   n.g.setAttribute('opacity', op.toFixed(3));
   n.g.style.display = op <= 0.001 ? 'none' : '';
@@ -881,6 +885,11 @@ function render(bt, fade, rep, ctOverride) {
       }
     }
   });
+  if (chipsDirty) {
+    // keep a fixed paint order so draw(t) is deterministic whatever was drawn before
+    [...G.chips.children].sort((a, b) => (+a.dataset.ord) - (+b.dataset.ord)).forEach(g => G.chips.appendChild(g));
+    chipsDirty = false;
+  }
   Object.values(L.blocks).forEach(b => {
     const e = b.moreEntry; if (!e) return;
     const n = moreCount.get(b) || 0;

@@ -23,7 +23,7 @@ memviz = "memviz.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-memviz = ["stubs/*.h", "render/*", "boards/*/*"]
+memviz = ["stubs/*.h", "render/*", "boards/*", "boards/*/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

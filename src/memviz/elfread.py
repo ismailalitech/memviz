@@ -611,7 +611,7 @@ class DwarfReader:
         if n in ("DW_OP_entry_value", "DW_OP_GNU_entry_value"):
             return {"type": "optimised"}, "only the value it had on entry is known"
         if n == "DW_OP_fbreg":
-            return ({"type": "stack", "base": "fbreg", "offset": op.args[0]},
+            return ({"type": "stack", "base": "fbreg", "offset": op.args[0], "frame_base": frame_base or "?"},
                     f"DW_OP_fbreg {op.args[0]}" + (f" (frame base {frame_base})" if frame_base else ""))
         if n.startswith("DW_OP_breg") and n != "DW_OP_bregx":
             r = int(n[10:])
