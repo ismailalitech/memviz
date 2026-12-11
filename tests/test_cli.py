@@ -55,3 +55,15 @@ def test_list_compilers(capsys):
     assert main(["--list-compilers"]) == 0
     out = capsys.readouterr().out
     assert "gcc" in out and "clang" in out and "iar" in out
+
+
+@pytest.mark.skipif(not HAVE["clang"], reason="clang missing")
+def test_cc_accepts_toolchain_folder(tmp_path):
+    """--cc may be a toolchain folder (e.g. an unpacked Arm GNU / LLVM embedded archive)."""
+    import shutil
+    (tmp_path / "bin").mkdir()
+    os.symlink(shutil.which("clang"), tmp_path / "bin" / "clang")
+    tc = toolchains.find(str(tmp_path))
+    assert tc.kind == "clang" and tc.exe == str(tmp_path / "bin" / "clang")
+    with pytest.raises(toolchains.ToolchainMissing):
+        toolchains.find(str(tmp_path / "bin" / "nothing-here"))
