@@ -46,7 +46,7 @@ def test_gcc_fcommon_common_block(tmp_path):
     out = tmp_path / "m.json"
     src = tmp_path / "c.c"
     src.write_text("int tentative;\nint main(void) { return tentative; }\n")
-    main([str(src), "--cc", "gcc", "--cflags", "-fcommon", "--json", str(out), "--build-dir", str(tmp_path / "b")])
+    main([str(src), "--cc", "gcc", "--cflags=-fcommon", "--json", str(out), "--build-dir", str(tmp_path / "b")])
     d = [x for x in json.loads(out.read_text())["decls"] if x["name"] == "tentative"][0]
     assert d["section"] == "COMMON" and d["block"] == ".bss"
 

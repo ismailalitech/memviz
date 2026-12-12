@@ -114,6 +114,14 @@ and M33 at -O0, -O2 and -Os, checks every placement against `objdump -t`, and pr
 compiler x CPU x opt summary table. Compilers that are not installed are reported as
 SKIPPED and switch on automatically when they are installed.
 
+### Real-board result (11 Dec 2026)
+
+Run on an STM32H573I-DK (ST-LINK V3, pyocd 0.47.0, clang): `tests/fixtures/placements.c`
+passed **23/23** checks, `examples/example.c` passed **18/18**. Each run backed up the first
+8 KB of flash and restored it byte-exact (verified). Locals that live only in registers
+and `.noinit` values are reported as skipped, not as passed. Reports: `out/verify-h573.txt`,
+`out/verify-h573-example.txt`. gcc (arm-none-eabi 13.2.1) and clang matrices pass on the host.
+
 ## Limitations / decisions
 
 * String literals (without DWARF entries) and heap blocks are **inferred**: literals by

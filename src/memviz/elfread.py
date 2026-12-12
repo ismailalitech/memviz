@@ -138,7 +138,7 @@ class Binary:
         # named object/function symbols by place
         self.sym_at: dict[tuple, Symbol] = {}
         for s in self.symbols:
-            if s.type in ("STT_OBJECT", "STT_FUNC") and s.name and isinstance(s.shndx, int):
+            if (s.type in ("STT_OBJECT", "STT_FUNC") or (s.type == "STT_NOTYPE" and s.size and not s.name.startswith("$"))) and s.name and isinstance(s.shndx, int):
                 k = (s.shndx, s.value & ~1 if s.type == "STT_FUNC" else s.value) if self.is_rel \
                     else ("A", s.value & ~1 if s.type == "STT_FUNC" else s.value)
                 if k not in self.sym_at or (s.size and not self.sym_at[k].size):
@@ -180,7 +180,7 @@ class Binary:
         if sym.shndx in ("SHN_COMMON",) or sym.shndx == SHN_COMMON:
             return ("SHN_COMMON", 0, sym)
         off = (sym.value if sym.type != "STT_FUNC" else sym.value & ~1) + addend
-        named = sym if sym.type in ("STT_OBJECT", "STT_FUNC") and sym.name else None
+        named = sym if (sym.type in ("STT_OBJECT", "STT_FUNC") or (sym.type == "STT_NOTYPE" and sym.size and not sym.name.startswith("$"))) and sym.name else None
         return (sym.shndx, off, named)
 
     def symbols_named(self, name):
@@ -686,7 +686,7 @@ class DwarfReader:
         for s in b.symbols:
             if s.type != "STT_OBJECT" or not s.name:
                 continue
-            if s.name == p.name or (scope and s.name == f"{scope}.{p.name}") or \
+            if (s.name == p.name and p.kind != "local") or (scope and s.name == f"{scope}.{p.name}") or \
                re.fullmatch(re.escape(p.name) + r"\.\d+", s.name):
                 cands.append(s)
         if scope:
@@ -752,6 +752,12 @@ class DwarfReader:
                 p.loc = {"type": "optimised"}
                 p.detail = "address could not be resolved"
                 p.block, p.region = "optimised", "NONE"
+            elif p.kind != "literal" and not p.symbol and (p.section or "").startswith(".rodata.str") and not anonymous:
+                # compiler folded the variable into the string literal it pointed at: no storage of its own
+                p.loc = {"type": "optimised"}
+                p.detail = "folded into a string literal; the variable has no storage of its own"
+                p.block, p.region = "optimised", "NONE"
+                p.section = ""
             if anonymous:
                 self._literal_bytes(p)
             self.out.append(p)
@@ -761,7 +767,7 @@ class DwarfReader:
         if ops is None:
             cv = _attr(die, "DW_AT_const_value", follow=False)
             # statics without location: maybe kept under a symbol anyway (name match), else optimised
-            if kind in ("global", "static"):
+            if kind in ("global", "static", "local"):
                 if self._name_fallback(p, scope):
                     self.out.append(p)
                     return p
