@@ -23,7 +23,7 @@ IAR_OPT = {"O0": "-On", "O1": "-Ol", "O2": "-Oh", "Os": "-Ohz", "O3": "-Ohs"}
 KINDS = ("gcc", "clang", "armclang", "iar")
 EXE = {"gcc": "arm-none-eabi-gcc", "clang": "clang", "armclang": "armclang", "iar": "iccarm"}
 ALIASES = {"arm-none-eabi-gcc": "gcc", "gcc": "gcc", "clang": "clang", "llvm": "clang",
-           "armclang": "armclang", "vendorcc": "armclang", "iar": "iar", "iccarm": "iar"}
+           "armclang": "armclang", "iar": "iar", "iccarm": "iar"}
 
 
 @dataclass
