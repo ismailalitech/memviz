@@ -1,0 +1,10 @@
+{
+  "name": "Simulated Cortex-M33 (unicorn)",
+  "cpu": "cortex-m33",
+  "backend": "sim",
+  "ld": "link.ld",
+  "flash_sector": 8192,
+  "app_max": 262144,
+  "preflight": [],
+  "notes": "Instruction-level emulation with the unicorn engine; RAM starts filled with 0xA5 so that .bss clearing is really checked."
+}

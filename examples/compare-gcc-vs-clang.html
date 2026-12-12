@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>memviz</title>
+<style>
+:root {
+  --sans: Inter, "Segoe UI", Roboto, "Noto Sans", "Liberation Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+html, body { margin: 0; padding: 0; background: #E2E8F2; font-family: var(--sans); color: #16213E; }
+#wrap { display: flex; flex-direction: column; align-items: center; padding: 12px; gap: 10px; }
+#frame { position: relative; overflow: hidden; box-shadow: 0 4px 24px rgba(40, 60, 110, .18); border-radius: 6px; }
+#stage { display: block; width: 1080px; height: 1350px; transform-origin: 0 0; user-select: none; }
+#controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 16px; }
+#controls button, #controls select { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid #A9B6D5; background: #fff; color: #16213E; cursor: pointer; }
+#controls button:hover { background: #EEF3FB; }
+#tip { position: absolute; display: none; pointer-events: none; max-width: 340px; background: #16213E; color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 15px; line-height: 1.35; box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 5; }
+#tip b { font-family: var(--mono); font-size: 16px; }
+#tip .k { color: #A9C4EE; }
+#tip .diff { color: #FFB4AE; }
+body.capture { background: transparent; }
+body.capture #wrap { padding: 0; }
+body.capture #frame { box-shadow: none; border-radius: 0; }
+body.capture #controls, body.capture #tip { display: none !important; }
+.row-hit { cursor: pointer; }
+.chip { cursor: default; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="frame"><svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350"></svg><div id="tip"></div></div>
+  <div id="controls">
+    <button id="btn-play" type="button">Pause</button>
+    <button id="btn-replay" type="button">Replay</button>
+    <label>Speed <select id="sel-speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select></label>
+    <span>Click a code line to replay it. Hover a chip for details.</span>
+  </div>
+</div>
+<script id="memviz-model" type="application/json">{"schema":1,"file":"example.c","path":"memviz/examples/example.c","lines":["#include <stdint.h>","#include <stdlib.h>","int global_init = 100;","static int static_init = 200;","int global_uninit;","int global_zero = 0;","uint8_t rx_buffer[256];","const int global_const = 500;","const char message[] = \"Hello\";","const char *ptr1 = \"Embedded\";","const char *const ptr2 = \"ARM\";","int *ptr3;","","int add(int a, int b) {","    return a + b;","}","","void example(void) {","    int local = 10;","    static int calls;","    static int seed = 30;","    char buf[] = \"Hello\";","    const char *p = \"Hello\";","}","","int main(void) {","    int *dyn = malloc(40);","    example();","}"],"mode":"object","compiler":"arm-none-eabi-gcc 13.2","cc":"gcc","cpu":"cortex-m4","opt":"O0","decls":[{"line":3,"name":"global_init","kind":"global","type":"int","block":".data","section":".data","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".data + 0x0","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"global_init","offset":0,"id":"d0","order":0,"label":"global_init","why":"Starts with a non-zero value: needs RAM, plus a Flash copy of the start value."},{"line":4,"name":"static_init","kind":"static","type":"int","block":".data","section":".data","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".data + 0x4","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"static_init","offset":4,"id":"d1","order":0,"label":"static_init","why":"Starts with a non-zero value: needs RAM, plus a Flash copy of the start value."},{"line":5,"name":"global_uninit","kind":"global","type":"int","block":".bss","section":".bss","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".bss + 0x0","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"global_uninit","offset":0,"id":"d2","order":0,"label":"global_uninit","why":"No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":6,"name":"global_zero","kind":"global","type":"int","block":".bss","section":".bss","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".bss + 0x4","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"global_zero","offset":4,"id":"d3","order":0,"label":"global_zero","why":"No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":7,"name":"rx_buffer","kind":"global","type":"uint8_t[256]","block":".bss","section":".bss","region":"RAM","size":256,"location":{"type":"memory"},"location_detail":".bss + 0x8","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"rx_buffer","offset":8,"id":"d4","order":0,"label":"rx_buffer 256 B","why":"No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":8,"name":"global_const","kind":"global","type":"const int","block":".rodata","section":".rodata","region":"FLASH","size":4,"location":{"type":"memory"},"location_detail":".rodata + 0x0","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"global_const","offset":0,"id":"d5","order":0,"label":"global_const","why":"Read-only (const): stays in Flash, costs no RAM."},{"line":9,"name":"message","kind":"global","type":"const const char[6]","block":".rodata","section":".rodata","region":"FLASH","size":6,"location":{"type":"memory"},"location_detail":".rodata + 0x4","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"message","offset":4,"id":"d6","order":0,"label":"message","why":"Read-only (const): stays in Flash, costs no RAM."},{"line":10,"name":"ptr1","kind":"global","type":"const char *","block":".data","section":".data","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".data + 0x8","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"ptr1","offset":8,"id":"d7","order":0,"label":"ptr1","why":"Starts with a non-zero value: needs RAM, plus a Flash copy of the start value."},{"line":10,"name":"\"Embedded\"","kind":"literal","type":"char[9]","size":9,"volatile":false,"block":".rodata","section":".rodata","region":"FLASH","location":{"type":"memory"},"inferred":true,"faded":false,"source":"content-match","offset":12,"location_detail":"found in .rodata (matched by content)","id":"d8","order":1,"label":"\"Embedded\"","why":"String literal: an anonymous read-only array in .rodata (found by content)."},{"line":11,"name":"ptr2","kind":"global","type":"const char * const","block":".rodata","section":".rodata","region":"FLASH","size":4,"location":{"type":"memory"},"location_detail":".rodata + 0x1c","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"ptr2","offset":28,"id":"d9","order":0,"label":"ptr2","why":"Read-only (const): stays in Flash, costs no RAM."},{"line":11,"name":"\"ARM\"","kind":"literal","type":"char[4]","size":4,"volatile":false,"block":".rodata","section":".rodata","region":"FLASH","location":{"type":"memory"},"inferred":true,"faded":false,"source":"content-match","offset":24,"location_detail":"found in .rodata (matched by content)","id":"d10","order":1,"label":"\"ARM\"","why":"String literal: an anonymous read-only array in .rodata (found by content)."},{"line":12,"name":"ptr3","kind":"global","type":"int *","block":".bss","section":".bss","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".bss + 0x108","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"ptr3","offset":264,"id":"d11","order":0,"label":"ptr3","why":"No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":14,"name":"add","kind":"function","type":"function","block":".text","section":".text","region":"FLASH","size":26,"location":{"type":"memory"},"location_detail":".text + 0x0","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"add","offset":0,"id":"d12","order":0,"label":"add()","why":"Function code lives in Flash (.text)."},{"line":14,"name":"a","kind":"param","type":"int","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"fbreg","offset":-12,"frame_base":"CFA"},"location_detail":"DW_OP_fbreg -12 (frame base CFA)","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"add","offset":-12,"arrives_in":"r0","id":"d13","order":1,"label":"a (r0)","why":"Arrives in r0 (AAPCS); the function stores it in its stack frame."},{"line":14,"name":"b","kind":"param","type":"int","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"fbreg","offset":-16,"frame_base":"CFA"},"location_detail":"DW_OP_fbreg -16 (frame base CFA)","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"add","offset":-16,"arrives_in":"r1","id":"d14","order":2,"label":"b (r1)","why":"Arrives in r1 (AAPCS); the function stores it in its stack frame."},{"line":18,"name":"example","kind":"function","type":"function","block":".text","section":".text","region":"FLASH","size":42,"location":{"type":"memory"},"location_detail":".text + 0x1a","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"example","offset":26,"id":"d15","order":0,"label":"example()","why":"Function code lives in Flash (.text)."},{"line":19,"name":"local","kind":"local","type":"int","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"fbreg","offset":-12,"frame_base":"CFA"},"location_detail":"DW_OP_fbreg -12 (frame base CFA)","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"example","offset":-12,"id":"d16","order":0,"label":"local","why":"Automatic variable: lives in the function's stack frame while the function runs."},{"line":20,"name":"calls","kind":"local_static","type":"int","block":".bss","section":".bss","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".bss + 0x10c","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","scope":"example","symbol":"calls.0","offset":268,"id":"d17","order":0,"label":"calls","why":"Function-local static: lives for the whole program, like a global. No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":21,"name":"seed","kind":"local_static","type":"int","block":".data","section":".data","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":"symbol seed.1 in .data","inferred":false,"faded":false,"volatile":false,"source":"symtab (name match)","scope":"example","symbol":"seed.1","offset":12,"id":"d18","order":0,"label":"seed","why":"Function-local static: lives for the whole program, like a global. Starts with a non-zero value: needs RAM, plus a Flash copy of the start value."},{"line":22,"name":"buf","kind":"local","type":"char[6]","block":"stack","section":"","region":"RAM","size":6,"location":{"type":"stack","base":"fbreg","offset":-24,"frame_base":"CFA"},"location_detail":"DW_OP_fbreg -24 (frame base CFA)","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"example","offset":-24,"id":"d19","order":0,"label":"buf","why":"Automatic variable: lives in the function's stack frame while the function runs."},{"line":23,"name":"p","kind":"local","type":"const char *","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"fbreg","offset":-16,"frame_base":"CFA"},"location_detail":"DW_OP_fbreg -16 (frame base CFA)","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"example","offset":-16,"id":"d20","order":0,"label":"p","why":"Automatic variable: lives in the function's stack frame while the function runs."},{"line":23,"name":"\"Hello\"","kind":"literal","type":"char[6]","size":6,"volatile":false,"scope":"example","block":".rodata","section":".rodata","region":"FLASH","location":{"type":"memory"},"inferred":true,"faded":false,"source":"content-match","offset":32,"location_detail":"found in .rodata (matched by content)","id":"d21","order":1,"label":"\"Hello\"","why":"String literal: an anonymous read-only array in .rodata (found by content)."},{"line":26,"name":"main","kind":"function","type":"function","block":".text","section":".text","region":"FLASH","size":30,"location":{"type":"memory"},"location_detail":".text + 0x44","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"main","offset":68,"id":"d22","order":0,"label":"main()","why":"Function code lives in Flash (.text)."},{"line":27,"name":"dyn","kind":"local","type":"int *","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"fbreg","offset":-12,"frame_base":"CFA"},"location_detail":"DW_OP_fbreg -12 (frame base CFA)","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"main","offset":-12,"id":"d23","order":0,"label":"dyn","why":"Automatic variable: lives in the function's stack frame while the function runs."},{"line":27,"name":"malloc(40)","kind":"heap","block":"heap","section":"","region":"RAM","size":40,"inferred":true,"faded":false,"volatile":false,"location":{"type":"heap","call":"malloc","size_expr":"40"},"location_detail":"malloc(40) at run time","source":"source-scan","scope":"main","id":"d24","order":1,"label":"40 B (runtime)","why":"Allocated by malloc at run time; the size is read from the source, so it is inferred."}],"sections":[{"name":".text","block":".text","region":"FLASH","size":100,"type":"PROGBITS","file":"example.o"},{"name":".data","block":".data","region":"RAM","size":16,"type":"PROGBITS","file":"example.o"},{"name":".bss","block":".bss","region":"RAM","size":272,"type":"NOBITS","file":"example.o"},{"name":".rodata","block":".rodata","region":"FLASH","size":38,"type":"PROGBITS","file":"example.o"}],"regions":[{"name":"FLASH","origin":134217728,"size":null,"used":null,"source":"default"},{"name":"RAM","origin":536870912,"size":null,"used":null,"source":"default"}],"load_copy":{"size":16,"explanatory":true},"compare":{"compilers":["gcc","clang"],"models":{"gcc":{"schema":1,"file":"example.c","path":"memviz/examples/example.c","lines":["#include <stdint.h>","#include <stdlib.h>","int global_init = 100;","static int static_init = 200;","int global_uninit;","int global_zero = 0;","uint8_t rx_buffer[256];","const int global_const = 500;","const char message[] = \"Hello\";","const char *ptr1 = \"Embedded\";","const char *const ptr2 = \"ARM\";","int *ptr3;","","int add(int a, int b) {","    return a + b;","}","","void example(void) {","    int local = 10;","    static int calls;","    static int seed = 30;","    char buf[] = \"Hello\";","    const char *p = \"Hello\";","}","","int main(void) {","    int *dyn = malloc(40);","    example();","}"],"mode":"object","compiler":"arm-none-eabi-gcc 13.2","cc":"gcc","cpu":"cortex-m4","opt":"O0","decls":[{"line":3,"name":"global_init","kind":"global","type":"int","block":".data","section":".data","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".data + 0x0","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"global_init","offset":0,"id":"d0","order":0,"label":"global_init","why":"Starts with a non-zero value: needs RAM, plus a Flash copy of the start value."},{"line":4,"name":"static_init","kind":"static","type":"int","block":".data","section":".data","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".data + 0x4","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"static_init","offset":4,"id":"d1","order":0,"label":"static_init","why":"Starts with a non-zero value: needs RAM, plus a Flash copy of the start value."},{"line":5,"name":"global_uninit","kind":"global","type":"int","block":".bss","section":".bss","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".bss + 0x0","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"global_uninit","offset":0,"id":"d2","order":0,"label":"global_uninit","why":"No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":6,"name":"global_zero","kind":"global","type":"int","block":".bss","section":".bss","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".bss + 0x4","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"global_zero","offset":4,"id":"d3","order":0,"label":"global_zero","why":"No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":7,"name":"rx_buffer","kind":"global","type":"uint8_t[256]","block":".bss","section":".bss","region":"RAM","size":256,"location":{"type":"memory"},"location_detail":".bss + 0x8","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"rx_buffer","offset":8,"id":"d4","order":0,"label":"rx_buffer 256 B","why":"No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":8,"name":"global_const","kind":"global","type":"const int","block":".rodata","section":".rodata","region":"FLASH","size":4,"location":{"type":"memory"},"location_detail":".rodata + 0x0","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"global_const","offset":0,"id":"d5","order":0,"label":"global_const","why":"Read-only (const): stays in Flash, costs no RAM."},{"line":9,"name":"message","kind":"global","type":"const const char[6]","block":".rodata","section":".rodata","region":"FLASH","size":6,"location":{"type":"memory"},"location_detail":".rodata + 0x4","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"message","offset":4,"id":"d6","order":0,"label":"message","why":"Read-only (const): stays in Flash, costs no RAM."},{"line":10,"name":"ptr1","kind":"global","type":"const char *","block":".data","section":".data","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".data + 0x8","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"ptr1","offset":8,"id":"d7","order":0,"label":"ptr1","why":"Starts with a non-zero value: needs RAM, plus a Flash copy of the start value."},{"line":10,"name":"\"Embedded\"","kind":"literal","type":"char[9]","size":9,"volatile":false,"block":".rodata","section":".rodata","region":"FLASH","location":{"type":"memory"},"inferred":true,"faded":false,"source":"content-match","offset":12,"location_detail":"found in .rodata (matched by content)","id":"d8","order":1,"label":"\"Embedded\"","why":"String literal: an anonymous read-only array in .rodata (found by content)."},{"line":11,"name":"ptr2","kind":"global","type":"const char * const","block":".rodata","section":".rodata","region":"FLASH","size":4,"location":{"type":"memory"},"location_detail":".rodata + 0x1c","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"ptr2","offset":28,"id":"d9","order":0,"label":"ptr2","why":"Read-only (const): stays in Flash, costs no RAM."},{"line":11,"name":"\"ARM\"","kind":"literal","type":"char[4]","size":4,"volatile":false,"block":".rodata","section":".rodata","region":"FLASH","location":{"type":"memory"},"inferred":true,"faded":false,"source":"content-match","offset":24,"location_detail":"found in .rodata (matched by content)","id":"d10","order":1,"label":"\"ARM\"","why":"String literal: an anonymous read-only array in .rodata (found by content)."},{"line":12,"name":"ptr3","kind":"global","type":"int *","block":".bss","section":".bss","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".bss + 0x108","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"ptr3","offset":264,"id":"d11","order":0,"label":"ptr3","why":"No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":14,"name":"add","kind":"function","type":"function","block":".text","section":".text","region":"FLASH","size":26,"location":{"type":"memory"},"location_detail":".text + 0x0","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"add","offset":0,"id":"d12","order":0,"label":"add()","why":"Function code lives in Flash (.text)."},{"line":14,"name":"a","kind":"param","type":"int","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"fbreg","offset":-12,"frame_base":"CFA"},"location_detail":"DW_OP_fbreg -12 (frame base CFA)","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"add","offset":-12,"arrives_in":"r0","id":"d13","order":1,"label":"a (r0)","why":"Arrives in r0 (AAPCS); the function stores it in its stack frame."},{"line":14,"name":"b","kind":"param","type":"int","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"fbreg","offset":-16,"frame_base":"CFA"},"location_detail":"DW_OP_fbreg -16 (frame base CFA)","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"add","offset":-16,"arrives_in":"r1","id":"d14","order":2,"label":"b (r1)","why":"Arrives in r1 (AAPCS); the function stores it in its stack frame."},{"line":18,"name":"example","kind":"function","type":"function","block":".text","section":".text","region":"FLASH","size":42,"location":{"type":"memory"},"location_detail":".text + 0x1a","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"example","offset":26,"id":"d15","order":0,"label":"example()","why":"Function code lives in Flash (.text)."},{"line":19,"name":"local","kind":"local","type":"int","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"fbreg","offset":-12,"frame_base":"CFA"},"location_detail":"DW_OP_fbreg -12 (frame base CFA)","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"example","offset":-12,"id":"d16","order":0,"label":"local","why":"Automatic variable: lives in the function's stack frame while the function runs."},{"line":20,"name":"calls","kind":"local_static","type":"int","block":".bss","section":".bss","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".bss + 0x10c","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","scope":"example","symbol":"calls.0","offset":268,"id":"d17","order":0,"label":"calls","why":"Function-local static: lives for the whole program, like a global. No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":21,"name":"seed","kind":"local_static","type":"int","block":".data","section":".data","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":"symbol seed.1 in .data","inferred":false,"faded":false,"volatile":false,"source":"symtab (name match)","scope":"example","symbol":"seed.1","offset":12,"id":"d18","order":0,"label":"seed","why":"Function-local static: lives for the whole program, like a global. Starts with a non-zero value: needs RAM, plus a Flash copy of the start value."},{"line":22,"name":"buf","kind":"local","type":"char[6]","block":"stack","section":"","region":"RAM","size":6,"location":{"type":"stack","base":"fbreg","offset":-24,"frame_base":"CFA"},"location_detail":"DW_OP_fbreg -24 (frame base CFA)","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"example","offset":-24,"id":"d19","order":0,"label":"buf","why":"Automatic variable: lives in the function's stack frame while the function runs."},{"line":23,"name":"p","kind":"local","type":"const char *","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"fbreg","offset":-16,"frame_base":"CFA"},"location_detail":"DW_OP_fbreg -16 (frame base CFA)","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"example","offset":-16,"id":"d20","order":0,"label":"p","why":"Automatic variable: lives in the function's stack frame while the function runs."},{"line":23,"name":"\"Hello\"","kind":"literal","type":"char[6]","size":6,"volatile":false,"scope":"example","block":".rodata","section":".rodata","region":"FLASH","location":{"type":"memory"},"inferred":true,"faded":false,"source":"content-match","offset":32,"location_detail":"found in .rodata (matched by content)","id":"d21","order":1,"label":"\"Hello\"","why":"String literal: an anonymous read-only array in .rodata (found by content)."},{"line":26,"name":"main","kind":"function","type":"function","block":".text","section":".text","region":"FLASH","size":30,"location":{"type":"memory"},"location_detail":".text + 0x44","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"main","offset":68,"id":"d22","order":0,"label":"main()","why":"Function code lives in Flash (.text)."},{"line":27,"name":"dyn","kind":"local","type":"int *","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"fbreg","offset":-12,"frame_base":"CFA"},"location_detail":"DW_OP_fbreg -12 (frame base CFA)","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"main","offset":-12,"id":"d23","order":0,"label":"dyn","why":"Automatic variable: lives in the function's stack frame while the function runs."},{"line":27,"name":"malloc(40)","kind":"heap","block":"heap","section":"","region":"RAM","size":40,"inferred":true,"faded":false,"volatile":false,"location":{"type":"heap","call":"malloc","size_expr":"40"},"location_detail":"malloc(40) at run time","source":"source-scan","scope":"main","id":"d24","order":1,"label":"40 B (runtime)","why":"Allocated by malloc at run time; the size is read from the source, so it is inferred."}],"sections":[{"name":".text","block":".text","region":"FLASH","size":100,"type":"PROGBITS","file":"example.o"},{"name":".data","block":".data","region":"RAM","size":16,"type":"PROGBITS","file":"example.o"},{"name":".bss","block":".bss","region":"RAM","size":272,"type":"NOBITS","file":"example.o"},{"name":".rodata","block":".rodata","region":"FLASH","size":38,"type":"PROGBITS","file":"example.o"}],"regions":[{"name":"FLASH","origin":134217728,"size":null,"used":null,"source":"default"},{"name":"RAM","origin":536870912,"size":null,"used":null,"source":"default"}],"load_copy":{"size":16,"explanatory":true},"compare":null,"verify":null,"warnings":[]},"clang":{"schema":1,"file":"example.c","path":"memviz/examples/example.c","lines":["#include <stdint.h>","#include <stdlib.h>","int global_init = 100;","static int static_init = 200;","int global_uninit;","int global_zero = 0;","uint8_t rx_buffer[256];","const int global_const = 500;","const char message[] = \"Hello\";","const char *ptr1 = \"Embedded\";","const char *const ptr2 = \"ARM\";","int *ptr3;","","int add(int a, int b) {","    return a + b;","}","","void example(void) {","    int local = 10;","    static int calls;","    static int seed = 30;","    char buf[] = \"Hello\";","    const char *p = \"Hello\";","}","","int main(void) {","    int *dyn = malloc(40);","    example();","}"],"mode":"object","compiler":"clang 18.1.3","cc":"clang","cpu":"cortex-m4","opt":"O0","decls":[{"line":3,"name":"global_init","kind":"global","type":"int","block":".data","section":".data","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".data + 0x0","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"global_init","offset":0,"id":"d0","order":0,"label":"global_init","why":"Starts with a non-zero value: needs RAM, plus a Flash copy of the start value."},{"line":4,"name":"static_init","kind":"static","block":"optimised","section":"","region":"NONE","size":null,"inferred":true,"faded":true,"volatile":false,"location":{"type":"optimised"},"source":"source-scan","location_detail":"no symbol and no DWARF entry (not emitted)","id":"d1","order":0,"label":"static_init","why":"Declared in the source, but the compiler emitted no symbol and no debug entry for it."},{"line":5,"name":"global_uninit","kind":"global","type":"int","block":".bss","section":".bss","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".bss + 0x8","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"global_uninit","offset":8,"id":"d2","order":0,"label":"global_uninit","why":"No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":6,"name":"global_zero","kind":"global","type":"int","block":".bss","section":".bss","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".bss + 0x0","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"global_zero","offset":0,"id":"d3","order":0,"label":"global_zero","why":"No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":7,"name":"rx_buffer","kind":"global","type":"uint8_t[256]","block":".bss","section":".bss","region":"RAM","size":256,"location":{"type":"memory"},"location_detail":".bss + 0xc","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"rx_buffer","offset":12,"id":"d4","order":0,"label":"rx_buffer 256 B","why":"No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":8,"name":"global_const","kind":"global","type":"const int","block":".rodata","section":".rodata","region":"FLASH","size":4,"location":{"type":"memory"},"location_detail":".rodata + 0x0","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"global_const","offset":0,"id":"d5","order":0,"label":"global_const","why":"Read-only (const): stays in Flash, costs no RAM."},{"line":9,"name":"message","kind":"global","type":"const char[6]","block":".rodata","section":".rodata","region":"FLASH","size":6,"location":{"type":"memory"},"location_detail":".rodata + 0x4","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"message","offset":4,"id":"d6","order":0,"label":"message","why":"Read-only (const): stays in Flash, costs no RAM."},{"line":10,"name":"ptr1","kind":"global","type":"const char *","block":".data","section":".data","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".data + 0x4","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"ptr1","offset":4,"id":"d7","order":0,"label":"ptr1","why":"Starts with a non-zero value: needs RAM, plus a Flash copy of the start value."},{"line":10,"name":"\"Embedded\"","kind":"literal","type":"char[9]","block":".rodata","section":".rodata.str1.1","region":"FLASH","size":9,"location":{"type":"memory"},"location_detail":".rodata.str1.1 + 0x0","inferred":false,"faded":false,"volatile":false,"source":"dwarf","offset":0,"id":"d8","order":1,"label":"\"Embedded\"","why":"String literal: an anonymous read-only array in .rodata.str1.1 (listed in DWARF)."},{"line":11,"name":"ptr2","kind":"global","type":"const char * const","block":".rodata","section":".rodata","region":"FLASH","size":4,"location":{"type":"memory"},"location_detail":".rodata + 0xc","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"ptr2","offset":12,"id":"d9","order":0,"label":"ptr2","why":"Read-only (const): stays in Flash, costs no RAM."},{"line":11,"name":"\"ARM\"","kind":"literal","type":"char[4]","block":".rodata","section":".rodata.str1.1","region":"FLASH","size":4,"location":{"type":"memory"},"location_detail":".rodata.str1.1 + 0x9","inferred":false,"faded":false,"volatile":false,"source":"dwarf","offset":9,"id":"d10","order":1,"label":"\"ARM\"","why":"String literal: an anonymous read-only array in .rodata.str1.1 (listed in DWARF)."},{"line":12,"name":"ptr3","kind":"global","type":"int *","block":".bss","section":".bss","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".bss + 0x10c","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"ptr3","offset":268,"id":"d11","order":0,"label":"ptr3","why":"No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":14,"name":"add","kind":"function","type":"function","block":".text","section":".text","region":"FLASH","size":16,"location":{"type":"memory"},"location_detail":".text + 0x0","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"add","offset":0,"id":"d12","order":0,"label":"add()","why":"Function code lives in Flash (.text)."},{"line":14,"name":"a","kind":"param","type":"int","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"sp","offset":4},"location_detail":"DW_OP_breg13 (sp) +4","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"add","offset":4,"arrives_in":"r0","id":"d13","order":1,"label":"a (r0)","why":"Arrives in r0 (AAPCS); the function stores it in its stack frame."},{"line":14,"name":"b","kind":"param","type":"int","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"sp","offset":0},"location_detail":"DW_OP_breg13 (sp) +0","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"add","offset":0,"arrives_in":"r1","id":"d14","order":2,"label":"b (r1)","why":"Arrives in r1 (AAPCS); the function stores it in its stack frame."},{"line":18,"name":"example","kind":"function","type":"function","block":".text","section":".text","region":"FLASH","size":36,"location":{"type":"memory"},"location_detail":".text + 0x10","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"example","offset":16,"id":"d15","order":0,"label":"example()","why":"Function code lives in Flash (.text)."},{"line":19,"name":"local","kind":"local","type":"int","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"sp","offset":12},"location_detail":"DW_OP_breg13 (sp) +12","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"example","offset":12,"id":"d16","order":0,"label":"local","why":"Automatic variable: lives in the function's stack frame while the function runs."},{"line":20,"name":"calls","kind":"local_static","type":"int","block":".bss","section":".bss","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".bss + 0x4","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","scope":"example","symbol":"example.calls","offset":4,"id":"d17","order":0,"label":"calls","why":"Function-local static: lives for the whole program, like a global. No initial value (or zero): RAM cleared at reset, costs no Flash."},{"line":21,"name":"seed","kind":"local_static","type":"int","block":".data","section":".data","region":"RAM","size":4,"location":{"type":"memory"},"location_detail":".data + 0x8","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","scope":"example","symbol":"example.seed","offset":8,"id":"d18","order":0,"label":"seed","why":"Function-local static: lives for the whole program, like a global. Starts with a non-zero value: needs RAM, plus a Flash copy of the start value."},{"line":22,"name":"buf","kind":"local","type":"char[6]","block":"stack","section":"","region":"RAM","size":6,"location":{"type":"stack","base":"sp","offset":4},"location_detail":"DW_OP_breg13 (sp) +4","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"example","offset":4,"id":"d19","order":0,"label":"buf","why":"Automatic variable: lives in the function's stack frame while the function runs."},{"line":23,"name":"p","kind":"local","type":"const char *","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"sp","offset":0},"location_detail":"DW_OP_breg13 (sp) +0","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"example","offset":0,"id":"d20","order":0,"label":"p","why":"Automatic variable: lives in the function's stack frame while the function runs."},{"line":23,"name":"\"Hello\"","kind":"literal","type":"char[6]","block":".rodata","section":".rodata.str1.1","region":"FLASH","size":6,"location":{"type":"memory"},"location_detail":".rodata.str1.1 + 0x13","inferred":false,"faded":false,"volatile":false,"source":"dwarf","symbol":".L.str.2","offset":19,"scope":"example","id":"d21","order":1,"label":"\"Hello\"","why":"String literal: an anonymous read-only array in .rodata.str1.1 (listed in DWARF)."},{"line":26,"name":"main","kind":"function","type":"function","block":".text","section":".text","region":"FLASH","size":24,"location":{"type":"memory"},"location_detail":".text + 0x34","inferred":false,"faded":false,"volatile":false,"source":"dwarf+symtab","symbol":"main","offset":52,"id":"d22","order":0,"label":"main()","why":"Function code lives in Flash (.text)."},{"line":27,"name":"dyn","kind":"local","type":"int *","block":"stack","section":"","region":"RAM","size":4,"location":{"type":"stack","base":"sp","offset":0},"location_detail":"DW_OP_breg13 (sp) +0","inferred":false,"faded":false,"volatile":false,"source":"dwarf","scope":"main","offset":0,"id":"d23","order":0,"label":"dyn","why":"Automatic variable: lives in the function's stack frame while the function runs."},{"line":27,"name":"malloc(40)","kind":"heap","block":"heap","section":"","region":"RAM","size":40,"inferred":true,"faded":false,"volatile":false,"location":{"type":"heap","call":"malloc","size_expr":"40"},"location_detail":"malloc(40) at run time","source":"source-scan","scope":"main","id":"d24","order":1,"label":"40 B (runtime)","why":"Allocated by malloc at run time; the size is read from the source, so it is inferred."}],"sections":[{"name":".text","block":".text","region":"FLASH","size":76,"type":"PROGBITS","file":"example.o"},{"name":".ARM.exidx","block":".ARM.exidx","region":"FLASH","size":24,"type":"PROGBITS","file":"example.o"},{"name":".data","block":".data","region":"RAM","size":12,"type":"PROGBITS","file":"example.o"},{"name":".bss","block":".bss","region":"RAM","size":272,"type":"NOBITS","file":"example.o"},{"name":".rodata","block":".rodata","region":"FLASH","size":16,"type":"PROGBITS","file":"example.o"},{"name":".rodata.str1.1","block":".rodata","region":"FLASH","size":25,"type":"PROGBITS","file":"example.o"}],"regions":[{"name":"FLASH","origin":134217728,"size":null,"used":null,"source":"default"},{"name":"RAM","origin":536870912,"size":null,"used":null,"source":"default"}],"load_copy":{"size":12,"explanatory":true},"compare":null,"verify":null,"warnings":["clang 18.1.3 has no C library headers: used memviz declaration stubs for stdlib.h (declarations only, placements unaffected)"]}},"diffs":[{"name":"static_init","line":4,"scope":null,"per_compiler":{"gcc":{"section":".data","region":"RAM","size":4,"location":"memory"},"clang":{"section":"","region":"NONE","size":null,"location":"optimised"}},"reason":"clang optimised it away, gcc kept it (memory in .data)"},{"name":"\"Embedded\"","line":10,"scope":null,"per_compiler":{"gcc":{"section":".rodata","region":"FLASH","size":9,"location":"memory"},"clang":{"section":".rodata.str1.1","region":"FLASH","size":9,"location":"memory"}},"reason":"section name differs: .rodata vs .rodata.str1.1"},{"name":"\"ARM\"","line":11,"scope":null,"per_compiler":{"gcc":{"section":".rodata","region":"FLASH","size":4,"location":"memory"},"clang":{"section":".rodata.str1.1","region":"FLASH","size":4,"location":"memory"}},"reason":"section name differs: .rodata vs .rodata.str1.1"},{"name":"add","line":14,"scope":null,"per_compiler":{"gcc":{"section":".text","region":"FLASH","size":26,"location":"memory"},"clang":{"section":".text","region":"FLASH","size":16,"location":"memory"}},"reason":"size differs: 26 vs 16 B"},{"name":"example","line":18,"scope":null,"per_compiler":{"gcc":{"section":".text","region":"FLASH","size":42,"location":"memory"},"clang":{"section":".text","region":"FLASH","size":36,"location":"memory"}},"reason":"size differs: 42 vs 36 B"},{"name":"\"Hello\"","line":23,"scope":"example","per_compiler":{"gcc":{"section":".rodata","region":"FLASH","size":6,"location":"memory"},"clang":{"section":".rodata.str1.1","region":"FLASH","size":6,"location":"memory"}},"reason":"section name differs: .rodata vs .rodata.str1.1"},{"name":"main","line":26,"scope":null,"per_compiler":{"gcc":{"section":".text","region":"FLASH","size":30,"location":"memory"},"clang":{"section":".text","region":"FLASH","size":24,"location":"memory"}},"reason":"size differs: 30 vs 24 B"}]},"verify":null,"warnings":[]}</script>
+<script id="memviz-options" type="application/json">{"title":"Where does each variable live?"}</script>
+<script>
+(function () {
+'use strict';
+const MODEL = JSON.parse(document.getElementById('memviz-model').textContent);
+let OPTS = {};
+try { OPTS = JSON.parse(document.getElementById('memviz-options').textContent) || {}; } catch (e) { OPTS = {}; }
+const CAPTURE = /[?&]capture\b/.test(location.search) || window.__MEMVIZ_CAPTURE__ === true;
+if (CAPTURE) document.body.classList.add('capture');
+
+const NS = 'http://www.w3.org/2000/svg';
+const W = 1080, H = 1350;
+const SANS = 'Inter, "Segoe UI", Roboto, "Noto Sans", "Liberation Sans", "Helvetica Neue", Arial, sans-serif';
+const MONO = '"DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono", monospace';
+const INK = '#16213E', SUB = '#44537E', RED = '#D0342C';
+const STY = {
+  reg:    { b: '#44537E', f: '#EEF1F7', name: 'CPU registers', desc: 'r0-r12' },
+  text:   { b: '#0076AD', f: '#E3F3FB', name: '.text', desc: 'code' },
+  rodata: { b: '#5B3DC8', f: '#EFEAFC', name: '.rodata', desc: 'read-only constants' },
+  data:   { b: '#C26A00', f: '#FDF1E0', name: '.data', desc: 'initialised, read/write' },
+  bss:    { b: '#0E8A7A', f: '#E0F4F1', name: '.bss', desc: 'zero / uninitialised' },
+  heap:   { b: '#B0306A', f: '#FBE6F0', name: 'heap', desc: 'malloc at run time' },
+  stack:  { b: '#2F5BB7', f: '#E6EDFA', name: 'stack', desc: 'locals, grows down' },
+  datainit: { b: '#C26A00', f: '#FFFFFF', name: '.data initial values', desc: '' },
+  custom: { b: '#5F6B85', f: '#F0F2F7', desc: 'own section' },
+  opt:    { b: '#8A96B4', f: '#FFFFFF' },
+};
+// Timing (seconds). Build timeline starts at BUILD0 in the export timeline.
+const T = { intro: 1.2, reset: 0.5, pre: 0.3, other: 0.2, decl: 0.6, flight: 0.5, s2: 0.15, sN: 0.25,
+  launch: 0.14, band: 0.14, glow: 0.35, more: 0.45, arrow: 0.9, label: 0.3, sweep: 0.9, toggle: 0.45,
+  move: 0.75, moveGap: 0.2, hold: 3.5, gap: 0.25 };
+const BUILD0 = T.intro + T.reset + T.pre;
+
+// ---------- helpers ----------
+const svg = document.getElementById('stage');
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, s, attrs) { const e = el('text', Object.assign({ x: x, y: y }, attrs || {}), parent); e.textContent = s; return e; }
+const mctx = document.createElement('canvas').getContext('2d');
+function tw(s, font) { mctx.font = font; return mctx.measureText(s).width; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const easeOut = u => 1 - Math.pow(1 - clamp(u, 0, 1), 3);
+const easeIO = u => { u = clamp(u, 0, 1); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+function fmtB(n) {
+  if (n == null) return '?';
+  if (n < 1024) return n + ' B';
+  const k = n / 1024;
+  if (k >= 1024) { const mb = k / 1024; return (mb >= 100 ? Math.round(mb) : Math.round(mb * 10) / 10) + ' MB'; }
+  return (k >= 100 ? Math.round(k) : Math.round(k * 10) / 10) + ' kB';
+}
+function hex(a) { const h = (a >>> 0).toString(16).toUpperCase().padStart(8, '0'); return '0x' + h.slice(0, 4) + ' ' + h.slice(4); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function fitText(s, font, maxW) {
+  if (tw(s, font) <= maxW) return s;
+  let t = s;
+  while (t.length > 1 && tw(t + '…', font) > maxW) t = t.slice(0, -1);
+  return t + '…';
+}
+function prettyCpu(c) { return String(c || '').replace(/^cortex-m(\d+\+?)/i, 'Cortex-M$1').replace(/^cortex-a(\d+)/i, 'Cortex-A$1'); }
+function ccShort(m) {
+  if (m.cc && m.cc !== 'unknown') return m.cc;
+  const c = String(m.compiler || '');
+  return /gcc/.test(c) ? 'gcc' : /armclang/.test(c) ? 'armclang' : /clang/.test(c) ? 'clang' : /icc|iar/i.test(c) ? 'iar' : (c.split(' ')[0] || 'cc');
+}
+
+// ---------- model normalisation ----------
+function blockKey(d) {
+  const b = String(d.block || '').trim();
+  const map = { '.text': 'text', '.rodata': 'rodata', '.data': 'data', '.bss': 'bss', 'heap': 'heap', 'stack': 'stack', 'registers': 'reg', 'optimised': 'opt', 'optimized': 'opt' };
+  if (d.faded || b === 'optimised' || b === 'optimized') return 'opt';
+  if (map[b]) return map[b];
+  if (b) return 'sec:' + b;
+  const s = String(d.section || '').toLowerCase();
+  if (s.startsWith('.text')) return 'text';
+  if (s.startsWith('.rodata')) return 'rodata';
+  if (s.startsWith('.data')) return 'data';
+  if (s.startsWith('.bss') || s === 'common' || s.startsWith('.sbss')) return 'bss';
+  return 'opt';
+}
+function chipText(d) {
+  let s = d.label || d.name || '?';
+  if (d.badge === 'loclist') s += ' ⇄';
+  return s;
+}
+function srcLines(m) { return (m.lines || []).map((l, i) => ({ n: i + 1, text: typeof l === 'string' ? l : String(l.text || '') })); }
+
+const CMP = MODEL.compare && MODEL.compare.compilers && MODEL.compare.compilers.length >= 2 ? MODEL.compare : null;
+const CA = CMP ? CMP.compilers[0] : null, CB = CMP ? CMP.compilers[1] : null;
+function cmpModel(c, i) {
+  const ms = CMP.models;
+  if (!ms) return i === 0 ? MODEL : null;
+  if (Array.isArray(ms)) return ms[i];
+  return ms[c] || null;
+}
+const MA = CMP ? (cmpModel(CA, 0) || MODEL) : MODEL;
+const MB = CMP ? cmpModel(CB, 1) : null;
+const LINES = srcLines(MODEL);
+
+// Items: one per chip identity (line, order/name, kind).
+const ITEMS = [];
+(function buildItems() {
+  const ident = d => d.line + '|' + (d.scope || '') + '|' + d.name + '|' + d.kind;
+  const byId = new Map();
+  (MA.decls || []).forEach((d, i) => {
+    const it = { id: 'i' + ITEMS.length, line: d.line, order: d.order != null ? d.order : i, dA: d, dB: null, kA: blockKey(d), kB: null, diff: false, reason: null };
+    ITEMS.push(it); byId.set(ident(d), it);
+  });
+  if (MB) {
+    (MB.decls || []).forEach((d, i) => {
+      let it = byId.get(ident(d));
+      if (!it) {
+        it = { id: 'i' + ITEMS.length, line: d.line, order: d.order != null ? d.order : 99 + i, dA: null, dB: d, kA: null, kB: null, diff: true, reason: null };
+        ITEMS.push(it); byId.set(ident(d), it);
+      }
+      it.dB = d; it.kB = blockKey(d);
+    });
+    ITEMS.forEach(it => {
+      if (!it.dB) { it.kB = 'opt'; it.diff = true; it.missingB = true; }
+      if (!it.dA) { it.kA = 'opt'; it.missingA = true; }
+      if (it.kA !== it.kB) it.diff = true;
+    });
+    (CMP.diffs || []).forEach(df => {
+      const it = ITEMS.find(x => x.line === df.line && (x.dA || x.dB).name === df.name && (!df.scope || (x.dA || x.dB).scope === df.scope))
+        || ITEMS.find(x => x.line === df.line && (x.dA || x.dB).name === df.name);
+      if (it) { it.reason = df.reason || null; it.listed = true; if (it.kA !== it.kB) it.diff = true; }
+    });
+    ITEMS.forEach(it => { if (it.kA === it.kB) it.diff = false; });
+  } else {
+    ITEMS.forEach(it => { it.kB = it.kA; });
+  }
+  ITEMS.sort((a, b) => a.line - b.line || a.order - b.order);
+  const lab = (d, k) => k === 'opt' ? 'removed' : chipText(d);
+  ITEMS.forEach(it => { it.label = lab(it.dA || it.dB, it.kA); it.labelB = lab(it.dB || it.dA, it.kB); });
+})();
+
+function regionOf(key, d) {
+  if (key === 'text' || key === 'rodata' || key === 'datainit') return 'FLASH';
+  if (key.startsWith('sec:')) {
+    const r = String((d && d.region) || '').toUpperCase();
+    const sec = (MODEL.sections || []).find(s => s.block === key.slice(4) || s.name === key.slice(4));
+    const rr = r || String((sec && sec.region) || '').toUpperCase();
+    return rr === 'FLASH' ? 'FLASH' : 'RAM';
+  }
+  return 'RAM';
+}
+function styleOf(key) {
+  if (key.startsWith('sec:')) return Object.assign({}, STY.custom, { name: key.slice(4) });
+  return STY[key];
+}
+function regionInfo(kind) {
+  const rs = MODEL.regions || [];
+  const r = kind === 'FLASH' ? rs.find(x => /flash|rom/i.test(x.name)) : rs.find(x => /ram/i.test(x.name));
+  return r || { name: kind, origin: kind === 'FLASH' ? 0x08000000 : 0x20000000, size: null, used: null };
+}
+
+// ---------- layout ----------
+const L = { rows: [], blocks: {}, slots: {}, more: {} };
+const CODE_FS_MAX = 20;
+const CHIP_FONT = '600 18px ' + MONO;
+const CHIP_H = 32, CHIP_GAP = 8, CHIP_PAD = 10;
+const BLK_HEAD = 38, BLK_PAD = 12, BLK_BOT = 12, ROW_PITCH = CHIP_H + CHIP_GAP;
+
+function chipW(label) { return Math.ceil(tw(label, CHIP_FONT)) + 2 * CHIP_PAD; }
+
+function layoutTitle() {
+  const t = {};
+  t.title = OPTS.title || 'Where does each variable live?';
+  t.author = OPTS.author || '';
+  let sub = OPTS.subtitle;
+  if (!sub) {
+    const cpu = prettyCpu(MODEL.cpu || 'cortex-m4');
+    if (CMP) {
+      const oa = MA.opt ? ' -' + MA.opt : '', ob = MB && MB.opt ? ' -' + MB.opt : '';
+      sub = 'C on a ' + cpu + ' · ' + CA + oa + ' vs ' + CB + ob;
+    } else {
+      sub = 'C on a ' + cpu + ' · checked with ' + ccShort(MODEL) + (MODEL.opt ? ' -' + MODEL.opt : '');
+    }
+  }
+  t.subtitle = sub;
+  // Badge only for a passed run with at least one passed check and no failed check;
+  // skipped checks are counted in the badge, never hidden.
+  const v = MODEL.verify;
+  const checks = (v && v.checks) || [];
+  const okRun = v && v.passed === true && checks.length > 0 && checks.every(c => c.ok !== false);
+  const nSkip = v && Array.isArray(v.skipped) ? v.skipped.length : 0;
+  t.badge = okRun ? ('verified on ' + (v.board || 'board') + (nSkip ? ' (' + nSkip + ' skipped)' : '')) : null;
+  return t;
+}
+
+function selectRows(cardTop, cardH) {
+  // Returns {rows:[{type:'line',n,text,y,h}|{type:'gap',count,y,h}], lh, fs}
+  const avail = cardH - 56 - 22;
+  let lines = LINES.slice();
+  if (OPTS.lines && OPTS.lines.length === 2) lines = lines.filter(l => l.n >= OPTS.lines[0] && l.n <= OPTS.lines[1]);
+  while (lines.length && !lines[lines.length - 1].text.trim()) lines.pop();
+  const declLines = new Set(ITEMS.map(i => i.line));
+  let rows, lh;
+  if (lines.length * 34 <= avail && !OPTS.onlyDecls) {
+    lh = Math.min(40, Math.floor(avail / Math.max(1, lines.length)));
+    rows = lines.map(l => ({ type: 'line', n: l.n, text: l.text, h: lh }));
+  } else {
+    lh = 36;
+    const gh = 30;
+    const sel = lines.filter(l => declLines.has(l.n));
+    rows = [];
+    let prev = lines.length ? lines[0].n - 1 : 0;
+    let used = 0;
+    const lastN = lines.length ? lines[lines.length - 1].n : 0;
+    for (let i = 0; i < sel.length; i++) {
+      const l = sel[i];
+      const gapBefore = l.n - prev - 1;
+      const need = (gapBefore === 1 && !OPTS.onlyDecls ? lh : gapBefore >= 1 ? gh : 0) + lh;
+      // keep room for a final gap row
+      if (used + need + gh > avail) break;
+      if (gapBefore === 1 && !OPTS.onlyDecls) { const g1 = lines.find(x => x.n === prev + 1); if (g1) { rows.push({ type: 'line', n: g1.n, text: g1.text, h: lh }); used += lh; } }
+      else if (gapBefore >= 1) { rows.push({ type: 'gap', count: gapBefore, h: gh }); used += gh; }
+      rows.push({ type: 'line', n: l.n, text: l.text, h: lh }); used += lh;
+      prev = l.n;
+    }
+    if (lastN > prev) rows.push({ type: 'gap', count: lastN - prev, h: gh, tail: true });
+  }
+  let y = cardTop + 56 + 12;
+  rows.forEach(r => { r.y = y; y += r.h; });
+  return { rows: rows, lh: lh, fs: lh >= 38 ? 20 : 19 };
+}
+
+function flow(entries, innerW) {
+  // entries: [{w}] -> sets dx, row; returns number of rows
+  let x = 0, row = 0;
+  entries.forEach(e => {
+    if (x > 0 && x + e.w > innerW) { row++; x = 0; }
+    e.dx = x; e.row = row; x += e.w + CHIP_GAP;
+  });
+  return entries.length ? row + 1 : 0;
+}
+
+function doLayout() {
+  L.title = layoutTitle();
+  const top = 196, bot = H - 34;
+  const card = L.card = { x: 40, y: top, w: 488, h: bot - top };
+  const cs = selectRows(card.y, card.h);
+  L.rows = cs.rows; L.lh = cs.lh; L.codeFs = cs.fs;
+  L.codeFont = '400 ' + cs.fs + 'px ' + MONO;
+  L.codeX = card.x + 64;
+  L.codeMaxW = card.x + card.w - 66 - L.codeX;  // leave room for up to 3 gutter dots
+  const shownLines = new Set(L.rows.filter(r => r.type === 'line').map(r => r.n));
+
+  const map = L.map = { x: 556, w: 484, y: top, bot: bot };
+  // Blocks and entries
+  const blocks = {};
+  const ensure = key => {
+    if (!blocks[key]) blocks[key] = { key: key, region: regionOf(key, null), entries: [], hidden: [], sty: styleOf(key) };
+    return blocks[key];
+  };
+  ['reg', 'text', 'rodata', 'data', 'bss', 'stack'].forEach(k => { if (k === 'reg' || k === 'text') ensure(k); });
+  ITEMS.forEach(it => {
+    it.offscreen = !shownLines.has(it.line);
+    const slots = [['A', it.kA, it.dA]];
+    if (it.diff) slots.push(['B', it.kB, it.dB]);
+    it.slot = {};
+    slots.forEach(([which, key, d]) => {
+      if (key === 'opt' || key == null) { it.slot[which] = { pinned: true, key: 'opt' }; return; }
+      const b = ensure(key);
+      if (key.startsWith('sec:') && d) b.region = regionOf(key, d);
+      const label = which === 'A' ? it.label : it.labelB;
+      const e = { it: it, which: which, label: label, w: chipW(label), tail: which === 'B' };
+      it.slot[which] = e; e.block = b;
+      if (it.offscreen) b.hidden.push(e); else b.entries.push(e);
+    });
+    if (!it.diff) it.slot.B = it.slot.A;
+  });
+  Object.values(blocks).forEach(b => {
+    // B-only slots go last so their empty space sits at the end of the block
+    b.entries.sort((a, c) => (a.tail - c.tail));
+  });
+  const lc = MODEL.load_copy;
+  if (blocks.data || (lc && lc.size)) { ensure('data'); ensure('datainit').region = 'FLASH'; }
+  if (blocks.bss == null && (MODEL.sections || []).some(s => s.block === '.bss')) ensure('bss');
+  ensure('stack');
+  L.blocks = blocks;
+
+  const order = { FLASH: [], RAM: [] };
+  const customF = Object.keys(blocks).filter(k => k.startsWith('sec:') && blocks[k].region === 'FLASH');
+  const customR = Object.keys(blocks).filter(k => k.startsWith('sec:') && blocks[k].region !== 'FLASH');
+  ['text', 'rodata'].concat(customF, ['datainit']).forEach(k => { if (blocks[k]) order.FLASH.push(k); });
+  ['data', 'bss'].concat(customR, ['heap', 'free', 'stack']).forEach(k => { if (k === 'free' || blocks[k]) order.RAM.push(k); });
+  L.order = order;
+
+  const innerW = map.w - 2 * 12 - 2 * BLK_PAD;
+  const regIn = map.w - 2 * BLK_PAD;
+  const CMP_ROW = CMP ? 54 : 0;
+  const REG_GAP = 16, BOX_GAP = 46, BOX_HEAD = 52, BOX_PAD = 12, BLK_GAP = 10, FREE_MIN = 40;
+  function blockH(b, w) {
+    if (b.key === 'datainit') return 44;
+    const ents = b.entries.slice();
+    if (b.hidden.length) ents.push(b.moreEntry || (b.moreEntry = { more: true, block: b, w: chipW('+' + (b.hidden.length) + ' more'), label: '' }));
+    const rows = flow(ents, w);
+    b.rows = rows;
+    return BLK_HEAD + Math.max(rows, b.key === 'reg' || b.key === 'stack' || b.key === 'text' ? 1 : 0) * ROW_PITCH - (rows ? CHIP_GAP : 0) + BLK_BOT + (rows ? 0 : -6);
+  }
+  function total() {
+    let h = CMP_ROW + blockH(blocks.reg, regIn) + REG_GAP;
+    ['FLASH', 'RAM'].forEach((r, i) => {
+      h += BOX_HEAD + BOX_PAD;
+      order[r].forEach((k, j) => { h += (j ? BLK_GAP : 0) + (k === 'free' ? FREE_MIN : blockH(blocks[k], innerW)); });
+      if (i === 0) h += BOX_GAP;
+    });
+    return h;
+  }
+  // Collapse chips into "+N more" until the map fits.
+  let guard = 0;
+  while (total() > map.bot - map.y && guard++ < 500) {
+    let best = null;
+    Object.values(blocks).forEach(b => {
+      if (b.key === 'datainit') return;
+      const coll = b.entries.filter(e => !e.it.diff);
+      if (coll.length < 2 && !(coll.length && b.hidden.length)) return;
+      const score = (b.rows || 0) * 1000 + b.entries.length;
+      if (!best || score > best.score) best = { b: b, score: score };
+    });
+    if (!best) break;
+    const b = best.b;
+    let idx = -1;
+    for (let i = b.entries.length - 1; i >= 0; i--) if (!b.entries[i].it.diff) { idx = i; break; }
+    const e = b.entries.splice(idx, 1)[0];
+    b.hidden.unshift(e);
+    b.moreEntry = null;
+  }
+  Object.values(blocks).forEach(b => { if (b.hidden.length) b.moreEntry = { more: true, block: b, w: chipW('+' + b.hidden.length + ' more'), label: '' }; });
+  // Final geometry
+  let y = map.y;
+  if (CMP) { L.cmpRow = { x: map.x, y: y, w: map.w, h: 42 }; y += CMP_ROW; }
+  const placeBlock = (b, x, w, inner) => {
+    b.x = x; b.y = y; b.w = w; b.h = blockH(b, inner);
+    const ents = b.entries.slice(); if (b.moreEntry) ents.push(b.moreEntry);
+    flow(ents, inner);
+    ents.forEach(e => { e.x = x + BLK_PAD + e.dx; e.y = y + BLK_HEAD + e.row * ROW_PITCH; });
+    y += b.h;
+  };
+  placeBlock(blocks.reg, map.x, map.w, regIn);
+  y += REG_GAP;
+  L.boxes = {};
+  const extra = (map.bot - map.y) - total();
+  ['FLASH', 'RAM'].forEach((r, i) => {
+    const box = L.boxes[r] = { x: map.x, y: y, w: map.w, region: r, info: regionInfo(r) };
+    y += BOX_HEAD;
+    order[r].forEach((k, j) => {
+      if (j) y += BLK_GAP;
+      if (k === 'free') { L.free = { x: map.x + 12, y: y, w: map.w - 24, h: FREE_MIN + Math.max(0, extra) }; y += L.free.h; return; }
+      placeBlock(blocks[k], map.x + 12, map.w - 24, innerW);
+    });
+    y += BOX_PAD;
+    box.h = y - box.y;
+    if (i === 0) { L.copyGap = { y: y, h: BOX_GAP }; y += BOX_GAP; }
+  });
+  L.mapBottom = y;
+}
+
+// ---------- schedule ----------
+const S = { rows: [], buildEnd: 0 };
+function schedule() {
+  let t = 0;
+  const lineRow = new Map();
+  L.rows.forEach((r, i) => {
+    r.idx = i;
+    if (r.type !== 'line') { r.t0 = t; r.dur = 0; return; }
+    lineRow.set(r.n, r);
+    const its = ITEMS.filter(it => it.line === r.n && !it.missingA);
+    r.items = its;
+    const n = its.length;
+    const st = n >= 3 ? T.sN : T.s2;
+    r.t0 = t;
+    its.forEach((it, k) => { it.t0 = t + T.launch + k * st; it.row = r; });
+    r.dur = n ? Math.max(T.decl, T.launch + (n - 1) * st + T.flight + 0.08) : T.other;
+    r.done = n ? t + T.launch + (n - 1) * st + T.flight : t + 0.05;
+    t += r.dur;
+  });
+  S.rowsEnd = t;
+  // One faded "removed" tag per line; every removed name on the line is also struck through.
+  L.rows.forEach(r => {
+    if (!r.items) return;
+    const opt = r.items.filter(it => it.kA === 'opt');
+    opt.forEach((it, k) => { if (k) it.pinHidden = true; });
+    if (opt.length > 1) opt[0].label = opt.length + ' removed';
+    r.ndots = Math.min(3, new Set(r.items.map(it => it.kA === 'opt' ? 'opt' : styleForKey(it.kA).b)).size);
+  });
+  // Offscreen items appear into their block's "+N more" at the end
+  const off = ITEMS.filter(it => it.offscreen && !it.missingA);
+  S.moreT = t; if (off.length) { off.forEach(it => { it.t0 = t; it.appear = true; }); t += T.more + 0.1; }
+  t += T.gap;
+  S.arrowT = null; S.sweepT = null;
+  if (L.blocks.datainit && L.blocks.data) { S.arrowT = t; t += T.arrow + T.label + T.gap; }
+  if (L.blocks.bss) { S.sweepT = t; t += T.sweep + T.gap; }
+  S.cmpT = null;
+  if (CMP) {
+    S.cmpT = t; t += T.toggle + 0.15;
+    ITEMS.filter(it => it.diff).forEach(it => { it.mt0 = t; t += T.move + T.moveGap; });
+    S.cmpDur = t - S.cmpT;
+    t += T.gap;
+  }
+  S.buildEnd = t;
+  S.total = BUILD0 + t + T.hold;
+}
+
+// ---------- static drawing ----------
+let G = {};
+function drawStatic() {
+  svg.innerHTML = '';
+  const defs = el('defs', null, svg);
+  const rg = el('radialGradient', { id: 'bg', cx: '50%', cy: '42%', r: '75%' }, defs);
+  el('stop', { offset: '0%', 'stop-color': '#FBFCFF' }, rg);
+  el('stop', { offset: '100%', 'stop-color': '#EDF1F9' }, rg);
+  const pat = el('pattern', { id: 'dots', width: 40, height: 40, patternUnits: 'userSpaceOnUse' }, defs);
+  el('circle', { cx: 20, cy: 20, r: 1.7, fill: '#D9E1F0' }, pat);
+  const hat = el('pattern', { id: 'hatch', width: 14, height: 14, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+  el('rect', { width: 14, height: 14, fill: '#F7F9FD' }, hat);
+  el('line', { x1: 0, y1: 0, x2: 0, y2: 14, stroke: '#D3DBEA', 'stroke-width': 3 }, hat);
+  const sw = el('linearGradient', { id: 'sweep', x1: 0, x2: 1, y1: 0, y2: 0 }, defs);
+  el('stop', { offset: '0%', 'stop-color': STY.bss.b, 'stop-opacity': 0 }, sw);
+  el('stop', { offset: '80%', 'stop-color': STY.bss.b, 'stop-opacity': 0.28 }, sw);
+  el('stop', { offset: '100%', 'stop-color': STY.bss.b, 'stop-opacity': 0.55 }, sw);
+  const mk = el('marker', { id: 'ah', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M0,0 L10,5 L0,10 z', fill: STY.data.b }, mk);
+  const sh = el('filter', { id: 'shadow', x: '-10%', y: '-10%', width: '120%', height: '130%' }, defs);
+  el('feDropShadow', { dx: 0, dy: 3, stdDeviation: 6, 'flood-color': '#2A3A66', 'flood-opacity': 0.10 }, sh);
+  const csh = el('filter', { id: 'chipsh', x: '-20%', y: '-30%', width: '140%', height: '180%' }, defs);
+  el('feDropShadow', { dx: 0, dy: 4, stdDeviation: 4, 'flood-color': '#1B2A55', 'flood-opacity': 0.28 }, csh);
+
+  el('rect', { width: W, height: H, fill: 'url(#bg)' }, svg);
+  el('rect', { width: W, height: H, fill: 'url(#dots)' }, svg);
+
+  // Title area
+  const ti = L.title;
+  el('rect', { x: 40, y: 44, width: 8, height: 114, rx: 4, fill: '#5BB8E8' }, svg);
+  let tfs = 50;
+  const tmax = 1040 - 66;
+  while (tfs > 36 && tw(ti.title, '800 ' + tfs + 'px ' + SANS) > tmax) tfs -= 1;
+  text(svg, 66, 104, ti.title, { 'font-family': SANS, 'font-size': tfs, 'font-weight': 800, fill: INK, 'letter-spacing': '-0.5' });
+  if (ti.author) text(svg, 1040, 50, ti.author, { 'font-family': SANS, 'font-size': 24, 'font-style': 'italic', 'font-weight': 600, fill: '#0076AD', 'text-anchor': 'end' });
+  let subMax = 1040 - 66;
+  if (ti.badge) {
+    const bf = '700 20px ' + SANS;
+    const bw = Math.ceil(tw(ti.badge, bf)) + 58;
+    const bx = 1040 - bw, by = 120;
+    const g = el('g', { id: 'badge', 'data-tip': 'badge' }, svg);
+    el('rect', { x: bx, y: by, width: bw, height: 40, rx: 20, fill: '#E3F4EC', stroke: '#0B6E4F', 'stroke-width': 2 }, g);
+    el('circle', { cx: bx + 22, cy: by + 20, r: 11, fill: '#0B6E4F' }, g);
+    el('path', { d: `M${bx + 16.5},${by + 20.5} l4,4 l7.5,-8.5`, fill: 'none', stroke: '#fff', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    text(g, bx + 42, by + 27, ti.badge, { 'font-family': SANS, 'font-size': 20, 'font-weight': 700, fill: '#0B6E4F' });
+    g.addEventListener('mouseenter', ev => {
+      const v = MODEL.verify, ck = v.checks || [], sk = v.skipped || [];
+      showTip(ev, '<b>' + esc(v.board || '') + '</b><br><span class="k">probe</span> ' + esc(v.probe || '?') +
+        '<br>' + ck.filter(c => c.ok).length + ' / ' + ck.length + ' checks passed' +
+        (sk.length ? '<br><span class="k">skipped:</span> ' + sk.map(x => esc(x.decl) + (x.reason ? ' (' + esc(x.reason) + ')' : '')).join(', ') : ''));
+    });
+    g.addEventListener('mouseleave', hideTip);
+    subMax = bx - 20 - 66;
+    L.badge = { x: bx, y: by, w: bw, h: 40 };
+  }
+  let sfs = 25;
+  while (sfs > 18 && tw(ti.subtitle, '500 ' + sfs + 'px ' + SANS) > subMax) sfs -= 1;
+  text(svg, 66, 148, fitText(ti.subtitle, '500 ' + sfs + 'px ' + SANS, subMax), { 'font-family': SANS, 'font-size': sfs, 'font-weight': 500, fill: SUB });
+
+  // Code card
+  const c = L.card;
+  const cg = el('g', { id: 'code' }, svg);
+  el('rect', { x: c.x, y: c.y, width: c.w, height: c.h, rx: 18, fill: '#fff', stroke: '#A9B6D5', 'stroke-width': 1.5, filter: 'url(#shadow)' }, cg);
+  el('path', { d: `M${c.x + 1},${c.y + 56} V${c.y + 18} a17,17 0 0 1 17,-17 H${c.x + c.w - 18} a17,17 0 0 1 17,17 V${c.y + 56} Z`, fill: '#F4F6FB' }, cg);
+  el('line', { x1: c.x + 1, x2: c.x + c.w - 1, y1: c.y + 56, y2: c.y + 56, stroke: '#DCE2EE', 'stroke-width': 1.5 }, cg);
+  ['#EE8D86', '#F0C96B', '#8DCB92'].forEach((col, i) => el('circle', { cx: c.x + 26 + i * 22, cy: c.y + 28, r: 6.5, fill: col }, cg));
+  const fname = MODEL.file || 'main.c';
+  const tabW = Math.ceil(tw(fname, '600 18px ' + MONO)) + 32;
+  el('path', { d: `M${c.x + 100},${c.y + 57} V${c.y + 20} a8,8 0 0 1 8,-8 H${c.x + 100 + tabW - 8} a8,8 0 0 1 8,8 V${c.y + 57} Z`, fill: '#fff', stroke: '#DCE2EE', 'stroke-width': 1.5 }, cg);
+  el('rect', { x: c.x + 101.5, y: c.y + 54, width: tabW - 3, height: 4, fill: '#fff' }, cg);
+  text(cg, c.x + 116, c.y + 41, fname, { 'font-family': MONO, 'font-size': 18, 'font-weight': 600, fill: SUB });
+
+  G.band = el('g', { opacity: 0 }, cg);
+  G.bandRect = el('rect', { x: c.x + 2, y: 0, width: c.w - 4, height: L.lh, fill: '#5BB8E8', 'fill-opacity': 0.16 }, G.band);
+  G.bandBar = el('rect', { x: c.x + 2, y: 0, width: 5, height: L.lh, fill: '#5BB8E8' }, G.band);
+
+  const rowsG = el('g', { 'font-family': MONO }, cg);
+  L.rows.forEach(r => {
+    const cy = r.y + r.h / 2;
+    if (r.type === 'gap') {
+      const s = '⋯ ' + r.count + (r.count === 1 ? ' line' : ' lines');
+      text(rowsG, c.x + 64, cy + 6, s, { 'font-size': 17, fill: '#9AA6C2', 'font-family': SANS, 'font-style': 'italic' });
+      return;
+    }
+    text(rowsG, c.x + 50, cy + 6, String(r.n), { 'font-size': 17, fill: '#B5BFD6', 'text-anchor': 'end' });
+    const t = el('text', { x: L.codeX, y: cy + 7, 'font-size': L.codeFs, fill: '#1F2A44', style: 'white-space:pre' }, rowsG);
+    const cw = tw('M', L.codeFont);
+    const maxChars = Math.floor(L.codeMaxW / cw);
+    let s = r.text.replace(/\t/g, '    ');
+    let trunc = false;
+    if (s.length > maxChars) { s = s.slice(0, maxChars - 1); trunc = true; }
+    highlight(s + (trunc ? '…' : '')).forEach(([tok, col, it]) => {
+      const sp = el('tspan', { fill: col }, t); sp.textContent = tok; if (it) sp.setAttribute('font-style', 'italic');
+    });
+    r.textEnd = L.codeX + tw(s.replace(/\s+$/, '') + (trunc ? '…' : ''), L.codeFont);
+    const hit = el('rect', { x: c.x + 2, y: r.y, width: c.w - 4, height: r.h, fill: 'transparent', class: r.items && r.items.length ? 'row-hit' : '' }, cg);
+    hit.addEventListener('click', () => replayRow(r));
+  });
+  G.dots = el('g', null, cg);
+
+  // Map
+  const mg = el('g', { id: 'map' }, svg);
+  if (CMP) drawToggle(mg);
+  drawBlock(mg, L.blocks.reg);
+  ['FLASH', 'RAM'].forEach(r => {
+    const b = L.boxes[r];
+    const col = r === 'FLASH' ? '#0076AD' : '#0E8A7A';
+    el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 16, fill: '#fff', 'fill-opacity': 0.85, stroke: '#A9B6D5', 'stroke-width': 1.5, filter: 'url(#shadow)' }, mg);
+    const name = r === 'FLASH' ? 'FLASH' : 'SRAM';
+    text(mg, b.x + 16, b.y + 34, name, { 'font-family': SANS, 'font-size': 24, 'font-weight': 800, fill: INK });
+    const nw = tw(name, '800 24px ' + SANS);
+    text(mg, b.x + 16 + nw + 12, b.y + 33, hex(b.info.origin != null ? b.info.origin : (r === 'FLASH' ? 0x08000000 : 0x20000000)), { 'font-family': MONO, 'font-size': 18, fill: SUB });
+    if (b.info.used != null) {
+      const s = b.info.size ? fmtB(b.info.used) + ' / ' + fmtB(b.info.size) : fmtB(b.info.used) + ' used';
+      text(mg, b.x + b.w - 16, b.y + 33, s, { 'font-family': SANS, 'font-size': 18, 'font-weight': 600, fill: SUB, 'text-anchor': 'end' });
+      if (b.info.size) {
+        const frac = clamp(b.info.used / b.info.size, 0, 1);
+        const bw = b.w - 32;
+        el('rect', { x: b.x + 16, y: b.y + 42, width: bw, height: 6, rx: 3, fill: '#E3E8F2' }, mg);
+        el('rect', { x: b.x + 16, y: b.y + 42, width: Math.max(4, bw * frac), height: 6, rx: 3, fill: frac > 0.95 ? '#B0306A' : frac > 0.8 ? '#C26A00' : col }, mg);
+      }
+    }
+    L.order[r].forEach(k => { if (k === 'free') drawFree(mg); else drawBlock(mg, L.blocks[k]); });
+  });
+
+  // Dynamic layer
+  G.dyn = el('g', { id: 'dyn' }, svg);
+  G.sweep = el('g', { opacity: 0 }, G.dyn);
+  if (L.blocks.bss) {
+    const b = L.blocks.bss;
+    const cp = el('clipPath', { id: 'bssclip' }, defs);
+    el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 10 }, cp);
+    const sg = el('g', { 'clip-path': 'url(#bssclip)' }, G.sweep);
+    G.sweepRect = el('rect', { x: b.x, y: b.y, width: 160, height: b.h, fill: 'url(#sweep)' }, sg);
+  }
+  G.arrow = el('g', { opacity: 0 }, G.dyn);
+  if (S.arrowT != null) {
+    const a = L.blocks.datainit, d = L.blocks.data;
+    const x0 = a.x + a.w, y0 = a.y + a.h / 2, x1 = d.x + d.w, y1 = d.y + 26;
+    const bulge = 1072;
+    G.arrowPath = el('path', { d: `M${x0 - 6},${y0} C${bulge},${y0} ${bulge},${y1} ${x1 + 4},${y1}`, fill: 'none', stroke: STY.data.b, 'stroke-width': 3.5, 'stroke-linecap': 'round', 'marker-end': 'url(#ah)' }, G.arrow);
+    G.arrowLen = G.arrowPath.getTotalLength();
+    const lab = '.data copied at reset';
+    const lf = '700 18px ' + SANS;
+    const lw = Math.ceil(tw(lab, lf)) + 28;
+    G.arrowLabel = el('g', { opacity: 0 }, G.arrow);
+    const ly = L.copyGap.y + L.copyGap.h / 2 - 16;
+    el('rect', { x: 1046 - lw - 24, y: ly, width: lw, height: 32, rx: 16, fill: '#fff', stroke: STY.data.b, 'stroke-width': 2 }, G.arrowLabel);
+    text(G.arrowLabel, 1046 - 24 - lw / 2, ly + 22, lab, { 'font-family': SANS, 'font-size': 18, 'font-weight': 700, fill: STY.data.b, 'text-anchor': 'middle' });
+    L.arrowLabel = { x: 1046 - lw - 24, y: ly, w: lw, h: 32 };
+  }
+  G.strikes = el('g', null, G.dyn);
+  ITEMS.forEach(it => {
+    if (it.kA !== 'opt' && it.kB !== 'opt') return;
+    const r = L.rows.find(x => x.type === 'line' && x.n === it.line);
+    if (!r) return;
+    const g = strikeGeom(it, r);
+    if (g) it.strike = el('line', { x1: g.x1, x2: g.x2, y1: g.y, y2: g.y, stroke: '#6B7799', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0 }, G.strikes);
+  });
+  G.ghosts = el('g', null, G.dyn);
+  G.chips = el('g', null, G.dyn);
+  G.fly = el('g', null, G.dyn);
+  ITEMS.forEach(makeChip);
+  Object.values(L.blocks).forEach(b => { if (b.moreEntry) makeMore(b); });
+}
+
+function drawToggle(parent) {
+  const r = L.cmpRow;
+  const f = '700 18px ' + SANS;
+  const segW = Math.max(tw(CA, f), tw(CB, f)) + 40;
+  const g = el('g', { id: 'toggle' }, parent);
+  el('rect', { x: r.x, y: r.y, width: segW * 2 + 8, height: r.h, rx: r.h / 2, fill: '#fff', stroke: '#A9B6D5', 'stroke-width': 1.5 }, g);
+  G.togKnob = el('rect', { x: r.x + 4, y: r.y + 4, width: segW, height: r.h - 8, rx: (r.h - 8) / 2, fill: INK }, g);
+  G.togA = text(g, r.x + 4 + segW / 2, r.y + 27, CA, { 'font-family': SANS, 'font-size': 18, 'font-weight': 700, 'text-anchor': 'middle', fill: '#fff' });
+  G.togB = text(g, r.x + 4 + segW * 1.5, r.y + 27, CB, { 'font-family': SANS, 'font-size': 18, 'font-weight': 700, 'text-anchor': 'middle', fill: SUB });
+  G.togSeg = segW;
+  [[0, 'A'], [1, 'B']].forEach(([i, w]) => {
+    const hit = el('rect', { x: r.x + 4 + segW * i, y: r.y, width: segW, height: r.h, fill: 'transparent', style: 'cursor:pointer' }, g);
+    hit.addEventListener('click', () => toggleCompiler(w));
+  });
+  // legend: solid red = where B puts it, dashed red = where A put it
+  let lx = r.x + segW * 2 + 26;
+  const lf = '600 18px ' + SANS;
+  text(g, lx, r.y + 27, 'differs:', { 'font-family': SANS, 'font-size': 18, 'font-weight': 600, fill: RED });
+  lx += tw('differs:', lf) + 10;
+  el('rect', { x: lx, y: r.y + 10, width: 30, height: 22, rx: 6, fill: '#fff', stroke: RED, 'stroke-width': 3 }, g);
+  text(g, lx + 38, r.y + 27, CB, { 'font-family': SANS, 'font-size': 18, 'font-weight': 600, fill: INK });
+  lx += 38 + tw(CB, lf) + 16;
+  el('rect', { x: lx, y: r.y + 10, width: 30, height: 22, rx: 6, fill: '#fff', stroke: RED, 'stroke-width': 2, 'stroke-dasharray': '5 4' }, g);
+  text(g, lx + 38, r.y + 27, CA, { 'font-family': SANS, 'font-size': 18, 'font-weight': 600, fill: INK });
+}
+
+function drawBlock(parent, b) {
+  const s = b.sty;
+  const g = el('g', null, parent);
+  if (b.key === 'datainit') {
+    el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 10, fill: '#FFFDF9', stroke: s.b, 'stroke-width': 2, 'stroke-dasharray': '7 5' }, g);
+    text(g, b.x + 14, b.y + 28, '.data initial values', { 'font-family': MONO, 'font-size': 18, 'font-weight': 700, fill: s.b });
+    const lc = MODEL.load_copy;
+    const sz = lc && lc.size != null ? lc.size : (L.blocks.data ? L.blocks.data.entries.reduce((a, e) => a + ((e.it.dA && e.it.dA.size) || 0), 0) : 0);
+    text(g, b.x + b.w - 14, b.y + 28, fmtB(sz) + ' → SRAM', { 'font-family': SANS, 'font-size': 17, fill: SUB, 'text-anchor': 'end' });
+    return;
+  }
+  el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 10, fill: s.f, stroke: s.b, 'stroke-width': 2 }, g);
+  const nf = '700 18px ' + MONO;
+  const name = b.key === 'reg' ? 'CPU registers' : s.name;
+  text(g, b.x + 14, b.y + 26, name, { 'font-family': b.key === 'reg' ? SANS : MONO, 'font-size': 18, 'font-weight': 700, fill: s.b });
+  let desc = s.desc || '';
+  if (b.key === 'heap') desc = 'malloc at run time';
+  const nw = tw(name, b.key === 'reg' ? '700 18px ' + SANS : nf);
+  const dmax = b.w - 28 - nw - 16;
+  b.descEl = text(g, b.x + b.w - 14, b.y + 26, fitText(desc, '400 17px ' + SANS, dmax), { 'font-family': SANS, 'font-size': 17, fill: SUB, 'text-anchor': 'end' });
+}
+
+function drawFree(parent) {
+  const f = L.free;
+  el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, rx: 10, fill: 'url(#hatch)', stroke: '#C3CCDE', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }, parent);
+  const ri = L.boxes.RAM.info;
+  const s = ri.size && ri.used != null ? 'free · ' + fmtB(ri.size - ri.used) : 'free';
+  const fw = tw(s, '600 18px ' + SANS) + 24;
+  const cy = f.y + f.h / 2;
+  el('rect', { x: f.x + f.w / 2 - fw / 2, y: cy - 15, width: fw, height: 30, rx: 15, fill: '#fff', 'fill-opacity': 0.9 }, parent);
+  text(parent, f.x + f.w / 2, cy + 6, s, { 'font-family': SANS, 'font-size': 18, 'font-weight': 600, fill: '#7D89A8', 'text-anchor': 'middle' });
+}
+
+let chipOrd = 0;
+function chipNode(parent, label, sty, faded) {
+  const g = el('g', { class: 'chip', 'data-ord': chipOrd++ }, parent);
+  const w = chipW(label);
+  const glow = el('rect', { x: -4, y: -4, width: w + 8, height: CHIP_H + 8, rx: 11, fill: 'none', stroke: sty.b, 'stroke-width': 4, opacity: 0 }, g);
+  const red = el('rect', { x: -4, y: -4, width: w + 8, height: CHIP_H + 8, rx: 11, fill: 'none', stroke: RED, 'stroke-width': 3.5, opacity: 0 }, g);
+  const body = el('rect', { x: 0, y: 0, width: w, height: CHIP_H, rx: 8, fill: faded ? '#fff' : sty.b, stroke: faded ? sty.b : 'none', 'stroke-width': faded ? 2 : 0, 'stroke-dasharray': faded ? '5 4' : null }, g);
+  const t = text(g, CHIP_PAD, 22, label, { 'font-family': MONO, 'font-size': 18, 'font-weight': 600, fill: faded ? '#6B7799' : '#fff', style: 'white-space:pre' });
+  return { g: g, w: w, glow: glow, red: red, body: body, t: t };
+}
+function styleForKey(k) { return k === 'opt' ? STY.opt : styleOf(k); }
+
+function pinnedPos(it, label) {
+  // A faded chip parked at the end of its source line (it never flies into a block).
+  const r = it.row || L.rows.find(x => x.type === 'line' && x.n === it.line);
+  if (!r) return null;
+  const w = chipW(label);
+  const x = r.textEnd + 14;
+  const limit = L.card.x + L.card.w - 24 - 16 * Math.max(1, r.ndots || 1);
+  return { x: x, y: r.y + r.h / 2 - CHIP_H / 2, fits: false && x + w <= limit, row: r };  // strike-through only: a tag cannot fit on every line
+}
+
+function strikeGeom(it, r) {
+  const d = it.dA || it.dB;
+  const src = r.text.replace(/\t/g, '    ');
+  const name = String(d.name || '');
+  let idx = -1;
+  if (/^"/.test(name)) idx = src.indexOf(name);
+  else {
+    const m = new RegExp('\\b' + name.replace(/[^\w]/g, '') + '\\b').exec(src.replace(/"(?:\\.|[^"\\])*"/g, q => ' '.repeat(q.length)));
+    if (m) idx = m.index;
+  }
+  if (idx < 0) return null;
+  const x1 = L.codeX + tw(src.slice(0, idx), L.codeFont);
+  const x2 = Math.min(L.codeX + tw(src.slice(0, idx + name.length), L.codeFont), L.codeX + L.codeMaxW);
+  if (x1 >= x2) return null;
+  return { x1: x1, x2: x2 + 1, y: r.y + r.h / 2 + 1 };
+}
+
+function makeChip(it) {
+  const kA = it.kA, kB = it.kB;
+  it.nodeA = chipNode(G.chips, it.label, styleForKey(kA), kA === 'opt');
+  it.nodeA.g.setAttribute('data-item', it.id);
+  attachTip(it.nodeA.g, it, 'A');
+  if (it.diff) {
+    it.nodeB = chipNode(G.chips, it.labelB, styleForKey(kB), kB === 'opt');
+    it.nodeB.g.setAttribute('data-item', it.id);
+    attachTip(it.nodeB.g, it, 'B');
+    it.ghost = chipNode(G.ghosts, it.label, styleForKey(kA), true);
+    it.ghost.body.setAttribute('stroke', RED); it.ghost.t.setAttribute('fill', '#98A2BC');
+    it.ghost.body.setAttribute('fill', '#fff');
+    attachTip(it.ghost.g, it, 'A');
+  }
+}
+function makeMore(b) {
+  const e = b.moreEntry;
+  const g = el('g', { class: 'chip', 'data-ord': chipOrd++ }, G.chips);
+  const w = e.w;
+  el('rect', { x: 0, y: 0, width: w, height: CHIP_H, rx: 8, fill: '#fff', stroke: b.sty.b, 'stroke-width': 2 }, g);
+  e.t = text(g, w / 2, 22, '', { 'font-family': MONO, 'font-size': 18, 'font-weight': 600, fill: b.sty.b, 'text-anchor': 'middle' });
+  g.setAttribute('transform', `translate(${e.x},${e.y})`);
+  e.g = g;
+  g.addEventListener('mouseenter', ev => showTip(ev, '<b>' + b.hidden.length + ' more in ' + esc(b.sty.name) + '</b><br>' + b.hidden.slice(0, 12).map(h => esc(h.label)).join(', ') + (b.hidden.length > 12 ? ', …' : '')));
+  g.addEventListener('mouseleave', hideTip);
+}
+
+// ---------- tooltips ----------
+const tip = document.getElementById('tip');
+const frame = document.getElementById('frame');
+function showTip(ev, html) {
+  if (CAPTURE) return;
+  tip.innerHTML = html; tip.style.display = 'block';
+  const fr = frame.getBoundingClientRect();
+  const tr = ev.currentTarget.getBoundingClientRect();
+  let x = tr.left - fr.left, y = tr.bottom - fr.top + 8;
+  const tw2 = tip.offsetWidth, th = tip.offsetHeight;
+  if (x + tw2 > fr.width - 6) x = fr.width - tw2 - 6;
+  if (y + th > fr.height - 6) y = tr.top - fr.top - th - 8;
+  tip.style.left = Math.max(6, x) + 'px'; tip.style.top = Math.max(6, y) + 'px';
+}
+function hideTip() { tip.style.display = 'none'; }
+function tipHtml(it, which) {
+  const d = (which === 'B' ? it.dB : it.dA) || it.dA || it.dB;
+  const k = which === 'B' ? it.kB : it.kA;
+  const where = k === 'opt' ? (/not emitted/i.test(d.why || '') ? 'not emitted' : 'optimised away') : (k.startsWith('sec:') ? k.slice(4) : (k === 'reg' ? 'CPU register' : styleOf(k).name));
+  const rows = [];
+  rows.push('<b>' + esc(d.name) + '</b>' + (d.type ? ' <span class="k">' + esc(d.type) + '</span>' : ''));
+  rows.push('<span class="k">where</span> ' + esc(where) + (d.section && d.section !== where ? ' (' + esc(d.section) + ')' : '') + (CMP ? ' · ' + esc(which === 'B' ? CB : CA) : ''));
+  if (d.addr != null) rows.push('<span class="k">address</span> ' + hex(d.addr));
+  else if (d.location_detail) rows.push('<span class="k">location</span> ' + esc(d.location_detail));
+  if (d.size != null) rows.push('<span class="k">size</span> ' + d.size + ' B');
+  if (d.arrives_in) rows.push('<span class="k">arrives in</span> ' + esc(d.arrives_in));
+  if (d.why) rows.push(esc(d.why));
+  if (d.inferred) rows.push('<span class="k">inferred (not proven by DWARF)</span>');
+  if (d.badge === 'loclist') rows.push('<span class="k">⇄ register or stack, changes during the function</span>');
+  if (it.diff) {
+    const a = it.kA === 'opt' ? 'removed' : (styleForKey(it.kA).name || it.kA), b = it.kB === 'opt' ? 'removed' : (styleForKey(it.kB).name || it.kB);
+    rows.push('<span class="diff">' + esc(CA) + ': ' + esc(a) + ' · ' + esc(CB) + ': ' + esc(b) + (it.reason ? '<br>' + esc(it.reason) : '') + '</span>');
+  }
+  return rows.join('<br>');
+}
+function attachTip(g, it, which) {
+  g.addEventListener('mouseenter', ev => showTip(ev, tipHtml(it, which)));
+  g.addEventListener('mouseleave', hideTip);
+}
+
+// ---------- per-frame drawing ----------
+function posOf(it, which) {
+  const s = it.slot[which];
+  if (!s) return null;
+  if (s.pinned) return pinnedPos(it, which === 'B' ? it.labelB : it.label);
+  if (it.offscreen || s.block.hidden.indexOf(s) >= 0) { const m = s.block.moreEntry; return { x: m.x, y: m.y, hidden: true }; }
+  return { x: s.x, y: s.y };
+}
+function startPos(it) {
+  const r = it.row;
+  return { x: Math.min(r.textEnd + 14, L.card.x + L.card.w - 60), y: r.y + r.h / 2 - CHIP_H / 2 };
+}
+function arcPoint(a, b, u) {
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  const dist = Math.hypot(b.x - a.x, b.y - a.y);
+  const cx = mx, cy = my - Math.min(110, dist * 0.22);
+  const v = 1 - u;
+  return { x: v * v * a.x + 2 * v * u * cx + u * u * b.x, y: v * v * a.y + 2 * v * u * cy + u * u * b.y };
+}
+let chipsDirty = false;
+function setNode(n, x, y, op, parent) {
+  if (n.g.parentNode !== parent) { parent.appendChild(n.g); if (parent === G.chips) chipsDirty = true; }
+  n.g.setAttribute('transform', `translate(${x.toFixed(2)},${y.toFixed(2)})`);
+  n.g.setAttribute('opacity', op.toFixed(3));
+  n.g.style.display = op <= 0.001 ? 'none' : '';
+}
+function hideNode(n) { if (n) { n.g.style.display = 'none'; n.g.setAttribute('opacity', '0'); } }
+
+// state: bt = build time; ct = compare time (normally = bt); rep = {row, lt} replay of one row
+function render(bt, fade, rep, ctOverride) {
+  G.dyn.setAttribute('opacity', fade.toFixed(3));
+  G.dots.setAttribute('opacity', fade.toFixed(3));
+  const ct = ctOverride != null ? ctOverride : bt;
+  // band
+  let bandRow = null, bandY = 0, bandOp = 0;
+  if (rep) {
+    bandRow = rep.row; bandY = rep.row.y; bandOp = rep.lt < rep.row.dur + 0.4 ? 1 : clamp(1 - (rep.lt - rep.row.dur - 0.4) / 0.3, 0, 1);
+  } else if (bt >= 0 && bt < S.rowsEnd + 0.3) {
+    const lr = L.rows.filter(r => r.type === 'line');
+    let i = lr.length - 1;
+    while (i > 0 && lr[i].t0 > bt) i--;
+    const r = lr[i];
+    if (r) {
+      const p = i > 0 ? easeIO((bt - r.t0) / T.band) : 1;
+      const prevY = i > 0 ? lr[i - 1].y : r.y;
+      bandY = prevY + (r.y - prevY) * p; bandRow = r;
+      bandOp = bt < S.rowsEnd ? 1 : clamp(1 - (bt - S.rowsEnd) / 0.3, 0, 1);
+      if (i === 0) bandOp *= clamp((bt - r.t0) / 0.15, 0, 1);
+    }
+  }
+  G.band.setAttribute('opacity', bandOp.toFixed(3));
+  G.bandRect.setAttribute('y', bandY.toFixed(2)); G.bandBar.setAttribute('y', bandY.toFixed(2));
+  if (bandRow) { G.bandRect.setAttribute('height', bandRow.h); G.bandBar.setAttribute('height', bandRow.h); }
+
+  // chips
+  const moreCount = new Map();
+  ITEMS.forEach(it => {
+    let t = bt;
+    if (rep) t = it.row === rep.row ? rep.row.t0 + rep.lt : Infinity;
+    const nA = it.nodeA;
+    hideNode(it.nodeB); hideNode(it.ghost);
+    nA.glow.setAttribute('opacity', 0); nA.red.setAttribute('opacity', 0);
+    if (it.strike) it.strike.setAttribute('opacity', 0);
+    if (it.missingA || it.t0 == null) {
+      hideNode(nA);
+    } else {
+      const a = posOf(it, 'A');
+      const dt = t - it.t0;
+      if (!a || dt < 0) hideNode(nA);
+      else if (it.appear) {
+        hideNode(nA);
+        const s = it.slot.A; if (s && s.block) moreCount.set(s.block, (moreCount.get(s.block) || 0) + 1);
+      } else if (it.kA === 'opt') {
+        const p = clamp(dt / 0.3, 0, 1);
+        if (a.fits && !it.pinHidden) setNode(nA, a.x, a.y, p, G.chips); else hideNode(nA);
+        if (it.strike) it.strike.setAttribute('opacity', p.toFixed(3));
+      } else if (dt < T.flight) {
+        const u = easeOut(dt / T.flight);
+        const p = arcPoint(startPos(it), a, u);
+        setNode(nA, p.x, p.y, clamp(dt / 0.08, 0, 1), G.fly);
+        nA.g.setAttribute('filter', 'url(#chipsh)');
+      } else if (a.hidden) {
+        hideNode(nA);
+        const s = it.slot.A; moreCount.set(s.block, (moreCount.get(s.block) || 0) + 1);
+      } else {
+        nA.g.removeAttribute('filter');
+        setNode(nA, a.x, a.y, 1, G.chips);
+        const gd = dt - T.flight;
+        if (gd < T.glow) nA.glow.setAttribute('opacity', (0.75 * (1 - gd / T.glow)).toFixed(3));
+      }
+    }
+    // compare move A -> B
+    if (it.diff && S.cmpT != null && !rep) {
+      const md = ct - it.mt0;
+      if (md >= 0) {
+        const a = it.missingA ? null : posOf(it, 'A');
+        const b = posOf(it, 'B');
+        if (a && !it.missingA) {
+          if (it.kA !== 'opt') setNode(it.ghost, a.x, a.y, clamp(md / 0.2, 0, 1), G.ghosts);
+          hideNode(nA);
+        }
+        const from = a || startPos(it);
+        const vanish = it.kB === 'opt' && !b.fits;
+        if (md < T.move) {
+          const u = easeOut(md / T.move);
+          const p = arcPoint(from, b, u);
+          setNode(it.nodeB, p.x, p.y, vanish ? clamp((1 - u) * 4, 0, 1) : 1, G.fly);
+          it.nodeB.g.setAttribute('filter', 'url(#chipsh)');
+        } else {
+          it.nodeB.g.removeAttribute('filter');
+          if (it.kB === 'opt' && it.strike) it.strike.setAttribute('opacity', 1);
+          if (it.kA === 'opt' && it.strike) it.strike.setAttribute('opacity', 0);
+          if (vanish) hideNode(it.nodeB); else setNode(it.nodeB, b.x, b.y, 1, G.chips);
+          it.nodeB.red.setAttribute('opacity', 1);
+          const gd = md - T.move;
+          if (gd < T.glow) it.nodeB.glow.setAttribute('opacity', (0.75 * (1 - gd / T.glow)).toFixed(3));
+        }
+      }
+    }
+  });
+  if (chipsDirty) {
+    // keep a fixed paint order so draw(t) is deterministic whatever was drawn before
+    [...G.chips.children].sort((a, b) => (+a.dataset.ord) - (+b.dataset.ord)).forEach(g => G.chips.appendChild(g));
+    chipsDirty = false;
+  }
+  Object.values(L.blocks).forEach(b => {
+    const e = b.moreEntry; if (!e) return;
+    const n = moreCount.get(b) || 0;
+    e.g.style.display = n ? '' : 'none';
+    e.t.textContent = '+' + n + ' more';
+  });
+
+  // gutter dots
+  while (G.dots.firstChild) G.dots.removeChild(G.dots.firstChild);
+  L.rows.forEach(r => {
+    if (r.type !== 'line' || !r.items || !r.items.length) return;
+    const t = rep ? (r === rep.row ? r.t0 + rep.lt : Infinity) : bt;
+    const dt = t - r.done;
+    if (dt < 0) return;
+    const sc = easeOut(dt / 0.25);
+    const cols = [];
+    r.items.forEach(it => {
+      const useB = it.diff && S.cmpT != null && !rep && ct >= it.mt0 + T.move;
+      const k = useB ? it.kB : it.kA;
+      const c = k === 'opt' ? null : styleForKey(k).b;
+      const key = c || 'opt';
+      if (!cols.includes(key)) cols.push(key);
+    });
+    cols.slice(0, 3).forEach((c, i) => {
+      const cx = L.card.x + L.card.w - 20 - i * 16, cy = r.y + r.h / 2;
+      if (c === 'opt') el('circle', { cx: cx, cy: cy, r: 5.5 * sc, fill: '#fff', stroke: '#8A96B4', 'stroke-width': 2 }, G.dots);
+      else el('circle', { cx: cx, cy: cy, r: 6.5 * sc, fill: c }, G.dots);
+    });
+    const anyDiff = r.items.some(it => it.diff && S.cmpT != null && !rep && ct >= it.mt0 + T.move);
+    if (anyDiff) el('rect', { x: L.card.x + 2, y: r.y + 3, width: 5, height: r.h - 6, fill: RED }, G.dots);
+  });
+
+  // end sequence
+  if (S.arrowT != null) {
+    const p = rep ? 1 : clamp((bt - S.arrowT) / T.arrow, 0, 1);
+    G.arrow.setAttribute('opacity', p > 0 ? 1 : 0);
+    G.arrowPath.setAttribute('stroke-dasharray', G.arrowLen + ' ' + G.arrowLen);
+    G.arrowPath.setAttribute('stroke-dashoffset', (G.arrowLen * (1 - easeIO(p))).toFixed(2));
+    G.arrowPath.setAttribute('marker-end', p > 0.97 ? 'url(#ah)' : '');
+    const lp = rep ? 1 : clamp((bt - S.arrowT - T.arrow * 0.6) / T.label, 0, 1);
+    G.arrowLabel.setAttribute('opacity', lp.toFixed(3));
+  }
+  if (S.sweepT != null && G.sweepRect) {
+    const b = L.blocks.bss;
+    const p = rep ? 2 : (bt - S.sweepT) / T.sweep;
+    const on = p >= 0 && p <= 1;
+    G.sweep.setAttribute('opacity', on ? 1 : 0);
+    G.sweepRect.setAttribute('x', (b.x - 160 + (b.w + 160) * easeIO(p)).toFixed(2));
+    if (b.descEl) {
+      const done = p >= 0.55;
+      b.descEl.textContent = done ? 'zeroed at reset' : 'zero / uninitialised';
+      b.descEl.setAttribute('font-weight', done ? 700 : 400);
+      b.descEl.setAttribute('fill', done ? STY.bss.b : SUB);
+    }
+  }
+  if (CMP) {
+    const p = rep ? 1 : clamp((ct - S.cmpT) / T.toggle, 0, 1);
+    const q = easeIO(p);
+    G.togKnob.setAttribute('x', (L.cmpRow.x + 4 + G.togSeg * q).toFixed(2));
+    G.togA.setAttribute('fill', q < 0.5 ? '#fff' : SUB);
+    G.togB.setAttribute('fill', q >= 0.5 ? '#fff' : SUB);
+  }
+}
+
+// ---------- timeline / API ----------
+function drawExport(t) {
+  // Export timeline: [0,intro) finished; [intro,intro+reset) fade out; then build from empty.
+  if (t < T.intro) return render(Infinity, 1, null);
+  if (t < T.intro + T.reset) return render(Infinity, 1 - (t - T.intro) / T.reset, null);
+  const bt = t - BUILD0;
+  return render(bt >= S.buildEnd ? Infinity : bt, 1, null);
+}
+let state = { t: BUILD0, playing: !CAPTURE, speed: 1, rep: null, cmpP: null, cmpTarget: null };
+function replayRow(r) {
+  if (CAPTURE || !r.items || !r.items.length) return;
+  state.rep = { row: r, lt: 0 };
+  state.t = Math.max(state.t, S.total);
+  state.playing = true; syncButtons();
+}
+function toggleCompiler(w) {
+  if (CAPTURE || !CMP) return;
+  if (state.t < S.total) state.t = S.total;
+  state.cmpP = state.cmpP == null ? 1 : state.cmpP;
+  state.cmpTarget = w === 'A' ? 0 : 1;
+  state.playing = true; syncButtons();
+}
+function frameDraw() {
+  if (state.rep) return render(Infinity, 1, state.rep);
+  if (state.cmpP != null) return render(Infinity, 1, null, S.cmpT + state.cmpP * S.cmpDur);
+  drawExport(state.t);
+}
+function syncButtons() { const b = document.getElementById('btn-play'); if (b) b.textContent = state.playing ? 'Pause' : 'Play'; }
+
+function init() {
+  doLayout();
+  schedule();
+  drawStatic();
+  window.memviz = {
+    duration: S.total, buildStart: BUILD0, buildEnd: BUILD0 + S.buildEnd, intro: T.intro, reset: T.reset,
+    draw: drawExport, rows: L.rows.length, items: ITEMS.length,
+    report: layoutReport,
+  };
+  window.draw = function (t) { drawExport(t); return true; };
+  if (CAPTURE) { drawExport(0); return; }
+  // interactive
+  const fit = () => {
+    const s = Math.min(1, (window.innerWidth - 24) / W);
+    svg.style.transform = 'scale(' + s + ')';
+    frame.style.width = (W * s) + 'px'; frame.style.height = (H * s) + 'px';
+  };
+  fit(); window.addEventListener('resize', fit);
+  document.getElementById('btn-play').onclick = () => {
+    if (!state.playing && state.t >= S.total && !state.rep) state.t = BUILD0;
+    state.playing = !state.playing; syncButtons();
+  };
+  document.getElementById('btn-replay').onclick = () => { state.t = BUILD0; state.rep = null; state.cmpP = null; state.playing = true; syncButtons(); };
+  document.getElementById('sel-speed').onchange = e => { state.speed = parseFloat(e.target.value) || 1; };
+  let last = null;
+  const loop = ts => {
+    if (last != null && state.playing) {
+      const dt = Math.min(0.1, (ts - last) / 1000) * state.speed;
+      if (state.rep) { state.rep.lt += dt; if (state.rep.lt > state.rep.row.dur + 0.8) state.rep = null; }
+      else if (state.cmpP != null) {
+        const step = dt / Math.max(0.5, S.cmpDur);
+        state.cmpP = state.cmpTarget > state.cmpP ? Math.min(state.cmpTarget, state.cmpP + step) : Math.max(state.cmpTarget, state.cmpP - step * 2);
+      } else { state.t = Math.min(S.total, state.t + dt); if (state.t >= S.total) { state.playing = false; syncButtons(); } }
+    }
+    last = ts;
+    frameDraw();
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+// Geometry report for tests (overflow / font-size checks).
+function layoutReport() {
+  const texts = [];
+  svg.querySelectorAll('text').forEach(t => {
+    if (t.closest('[style*="display: none"]') || !t.textContent) return;
+    texts.push({ s: t.textContent, fs: parseFloat(t.getAttribute('font-size') || getComputedStyle(t).fontSize) });
+  });
+  const blocks = Object.values(L.blocks).map(b => ({ key: b.key, region: b.region, x: b.x, y: b.y, w: b.w, h: b.h, hidden: b.hidden.length,
+    chips: b.entries.map(e => ({ label: e.label, x: e.x, y: e.y, w: e.w, h: CHIP_H })).concat(b.moreEntry ? [{ label: 'more', x: b.moreEntry.x, y: b.moreEntry.y, w: b.moreEntry.w, h: CHIP_H }] : []) }));
+  const boxes = Object.values(L.boxes).map(b => ({ region: b.region, x: b.x, y: b.y, w: b.w, h: b.h }));
+  const rows = L.rows.map(r => ({ type: r.type, n: r.n, y: r.y, h: r.h, textEnd: r.textEnd || 0 }));
+  const diffs = ITEMS.filter(i => i.diff).map(i => (i.dA || i.dB).name);
+  const pinned = ITEMS.filter(i => i.kA === 'opt').map(i => { const p = pinnedPos(i, i.label); return { name: (i.dA || i.dB).name, x: p && p.x, y: p && p.y, w: chipW(i.label), shown: !!(p && p.fits && !i.pinHidden), strike: !!i.strike }; });
+  return { texts: texts, blocks: blocks, boxes: boxes, rows: rows, card: L.card, map: L.map, mapBottom: L.mapBottom,
+    free: L.free, badge: L.badge || null, diffs: diffs, pinned: pinned, total: S.total, buildEnd: BUILD0 + S.buildEnd };
+}
+
+// ---------- C highlighter ----------
+const KW = new Set(('auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while bool _Bool __attribute__ NULL true false').split(' '));
+function highlight(s) {
+  const out = [];
+  const re = /(\/\/.*$|\/\*.*?(\*\/|$)|"(?:\\.|[^"\\])*"?|'(?:\\.|[^'\\])*'?|<[\w./]+>|#\s*\w+|0[xX][0-9a-fA-F]+[uUlL]*|\d+(?:\.\d+)?[uUlLfF]*|[A-Za-z_]\w*|\s+|.)/g;
+  let m, prevDirective = false;
+  while ((m = re.exec(s))) {
+    const tok = m[0];
+    let col = '#1F2A44', it = false;
+    if (/^\/[\/*]/.test(tok)) { col = '#8A96B4'; it = true; }
+    else if (/^["']/.test(tok)) col = '#C26A00';
+    else if (/^</.test(tok) && prevDirective) col = '#C26A00';
+    else if (/^#/.test(tok)) { col = '#5B3DC8'; prevDirective = true; }
+    else if (/^\d|^0[xX]/.test(tok)) col = '#0076AD';
+    else if (/^[A-Za-z_]/.test(tok)) {
+      if (KW.has(tok) || /^u?int\d+_t$|_t$/.test(tok)) col = '#5B3DC8';
+      else if (/^\s*\(/.test(s.slice(re.lastIndex))) col = '#0B6E4F';
+    }
+    out.push([tok, col, it]);
+  }
+  return out;
+}
+
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(init); else init();
+})();
+</script>
+</body>
+</html>

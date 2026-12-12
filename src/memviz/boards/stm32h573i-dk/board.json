@@ -1,0 +1,20 @@
+{
+  "name": "STM32H573I-DK",
+  "cpu": "cortex-m33",
+  "backend": "pyocd",
+  "pyocd_target": "stm32h573iikx",
+  "probe_hint": "ST-LINK V3E on board",
+  "ld": "link.ld",
+  "flash_sector": 8192,
+  "app_max": 262144,
+  "preflight": [
+    {"name": "FLASH_OPTSR2_CUR.TZEN", "addr": "0x40022070", "shift": 24, "mask": "0xff", "require": "0xc3",
+     "why": "TrustZone must be disabled: the linker script uses the non-secure aliases 0x08000000/0x20000000"},
+    {"name": "FLASH_OPTSR_CUR.PRODUCT_STATE", "addr": "0x40022050", "shift": 8, "mask": "0xff", "require": "0xed",
+     "why": "product state must be Open (debug fully available); memviz never changes it"},
+    {"name": "FLASH_OPTSR_CUR", "addr": "0x40022050", "record": true},
+    {"name": "FLASH_OPTSR2_CUR", "addr": "0x40022070", "record": true},
+    {"name": "FLASH_NSCR", "addr": "0x40022028", "record": true}
+  ],
+  "notes": "Register addresses from the STM32H573 SVD (Keil.STM32H5xx_DFP 2.3.1). memviz only READS option registers; it never writes option bytes, RDP/product state, TZEN, OTP or lock bits."
+}

@@ -1,0 +1,157 @@
+# memviz
+
+**Where does each C variable live?** memviz compiles your C file for an ARM Cortex-M
+(or reads your linked `.elf`), finds every declaration in the **real** symbol table
+and DWARF debug info, and turns it into an animated memory map: each declaration
+flies from its source line into the memory block where the compiler actually put it.
+
+![memviz example](examples/example.gif)
+
+Everything shown comes from the binary. The few things a binary cannot tell
+(string literals matched by content, `malloc` sizes) are marked **inferred**.
+memviz never guesses a location: if the compiler removed something, memviz
+shows it as **optimised away**.
+
+## Install
+
+```sh
+pip install memviz-0.1.0-py3-none-any.whl   # from the Releases page (no PyPI release yet)
+pip install -e '.[video,verify,test]'   # from source
+```
+
+You need an ARM compiler: `arm-none-eabi-gcc` (preferred) or `clang`
+(and `arm-none-eabi-ld` from binutils for ELF builds). armclang (Arm Compiler 6)
+and IAR `iccarm` are used if installed. GIF/MP4 export needs Playwright with
+Chrome or Chromium plus `ffmpeg`.
+
+## 30-second quick start
+
+```sh
+memviz examples/example.c                     # -> memviz.html (open it in a browser)
+memviz main.c --cpu cortex-m33 --opt O2 --gif out.gif --mp4 out.mp4
+memviz main.c --json model.json               # just the placement data
+memviz --elf build/app.elf --map build/app.map --src-root .   # a real linked build
+memviz main.c --compare gcc,clang --json diff.json            # what differs between compilers
+memviz --list-compilers
+```
+
+## Command line
+
+```
+memviz main.c [more.c ...]
+       [--cc arm-none-eabi-gcc | clang | armclang | iar | <path to compiler or toolchain folder>]
+       [--cpu cortex-m33] [--opt O0|O1|O2|Os]   # default cortex-m4, O0
+       [--cflags "-Iinc -DFOO=1"]
+       [--elf build/app.elf --src-root .]       # analyse an existing build
+       [--map build/app.map] [--ld linker.ld]   # region origins/sizes (usage bars in ELF mode)
+       [--compare gcc,clang]
+       [--lines 1-40] [--only-decls]
+       [-o memviz.html] [--gif out.gif] [--mp4 out.mp4] [--size 1080x1350]
+       [--json model.json] [--title ...] [--author ...] [--build-dir memviz-build]
+```
+
+* **Compile mode** compiles each file with `-g -c -fno-common -ffreestanding -mcpu=... -mthumb -O..`
+  and keeps the `.o` files in `memviz-build/<cc>-<cpu>-<opt>/`.
+* **ELF mode** reads a linked image: real addresses, section sizes, the `.data` load
+  address (LMA) from the program headers, and Flash/RAM usage computed the same way
+  as `arm-none-eabi-size` (Flash = text + data, RAM = data + bss).
+* **Compare mode** analyses the same file with several compilers and lists every
+  declaration whose section, region, size or location type differs (for example
+  gcc's `calls.0` vs clang's `example.calls`, `.rodata.str1.1` vs `.rodata`, statics
+  one compiler drops).
+
+## How placements are found
+
+* **Sections**: classified by name and flags (`.text*`, `.rodata*`, `.data*`, `.bss*`/`COMMON`/`.sbss`);
+  anything else (`.noinit`, `.ccmram`, `.isr_vector` ...) is shown under its raw name.
+  armlink/IAR output names (`ER_IROM1`, `RW_IRAM1`, `P1`...) are classified by flags.
+* **Globals and statics**: `DW_TAG_variable` with `DW_OP_addr`/`DW_OP_addrx`. In a `.o`
+  the address operand is followed through its **relocation** to the symbol and its
+  `st_shndx`, so function-local statics resolve exactly whatever their symbol is called;
+  name + scope matching is only a fallback. In an ELF the address is mapped to its section.
+* **Functions**: `DW_TAG_subprogram` with code, size from `st_size`.
+* **Locals and parameters**: `DW_OP_fbreg`/`DW_OP_breg13` -> stack, `DW_OP_regN` -> register,
+  location lists -> "register or stack, changes during the function", no location ->
+  optimised away (with the constant when DWARF has `DW_AT_const_value`). Parameters also
+  show the AAPCS register they arrive in.
+* **String literals**: clang lists them in DWARF (anonymous variables); otherwise they are
+  found by scanning the source and searching read-only sections for the bytes + NUL
+  (excluding bytes that belong to named objects) and marked *inferred*. A literal that
+  initialises a `char x[]` is the array's contents, not a separate object.
+* **Heap**: `malloc(N)`, `calloc(a,b)`, `pvPortMalloc(N)` are found in the source (sizes
+  with `sizeof` of DWARF types are evaluated) and marked *inferred*.
+* The JSON model is documented in [docs/MODEL.md](docs/MODEL.md).
+
+## Checking on real hardware: `memviz verify`
+
+```sh
+memviz verify --list-boards
+memviz verify --board stm32h573i-dk main.c            # dry run: builds firmware, prints the plan
+memviz verify --board stm32h573i-dk main.c --run      # back up, flash, halt, read, compare, restore
+memviz verify --board sim-cortex-m4 main.c --run      # same flow on the built-in simulator (unicorn)
+```
+
+memviz builds a minimal firmware (startup + the board's linker script; Flash/RAM origins
+and sizes are read from that script), backs up the flash range it will program, flashes
+only that range, halts at `main()` and inside the functions, and checks through the debug
+probe (pyOCD): `.data` initial values at their ELF addresses, `.bss` reads zero, `.rodata`
+objects and literal bytes in Flash, stack locals at their DWARF frame offsets, the
+`malloc` pointer inside the linker heap, and parameters equal to the AAPCS argument
+registers at function entry. Afterwards the backup is written back and read back.
+Only reversible actions are used: memviz never writes option bytes, readout protection,
+TrustZone, OTP or lock bits. Before flashing it reads (read-only) the STM32H5
+`TZEN` and product-state fields and refuses to run if TrustZone is enabled, because the
+secure and non-secure address aliases then differ.
+
+## Tests
+
+```sh
+pytest -q
+```
+
+The matrix test compiles every fixture with every installed compiler for Cortex-M0, M4
+and M33 at -O0, -O2 and -Os, checks every placement against `objdump -t`, and prints a
+compiler x CPU x opt summary table. Compilers that are not installed are reported as
+SKIPPED and switch on automatically when they are installed.
+
+### Real-board result (11 Dec 2026)
+
+Run on an STM32H573I-DK (ST-LINK V3, pyocd 0.47.0, clang): `tests/fixtures/placements.c`
+passed **23/23** checks, `examples/example.c` passed **18/18**. Each run backed up the first
+8 KB of flash and restored it byte-exact (verified). Locals that live only in registers
+and `.noinit` values are reported as skipped, not as passed.
+gcc (arm-none-eabi 13.2.1) and clang matrices pass on the host.
+
+## Limitations / decisions
+
+* String literals (without DWARF entries) and heap blocks are **inferred**: literals by
+  content, heap sizes from the source text. A heap chip shows `? B` when the size is not
+  a compile-time constant.
+* LTO and C++ (name mangling) are not supported in v1.
+* clang does not emit unused file-scope `static` variables even at -O0 (for example
+  `static int static_init = 200;` in the example). There is then no symbol and no DWARF
+  entry, so memviz shows the declaration as *not emitted* (faded) instead of `.data`.
+  gcc keeps it in `.data` at -O0.
+* Declarations that left no trace in the binary are found by a conservative source
+  scan and shown faded; anything the scan does not recognise is simply not shown.
+* If the compiler has no C library headers (plain clang without newlib), memviz adds
+  declaration-only stubs for `stdlib.h`, `string.h`, `stdio.h` and says so; placements
+  are not affected.
+* Multiple source files: the first file is the one shown; the others are compiled and
+  analysed (they appear in the JSON sections).
+* Object mode has no addresses: regions use the usual STM32 origins (0x0800 0000 /
+  0x2000 0000) unless `--ld` or `--map` gives them; usage bars need ELF mode.
+* `verify`: IAR firmware builds are not supported (analyse an IAR ELF with `--elf`).
+  Locals kept in registers at -O2 and functions that were fully inlined are reported
+  as skipped, not checked. The FRDM-RW612 board definition is not enabled yet (external
+  FlexSPI boot flash).
+* Rendering: the slide is a fixed 1080x1350 layout; `--size` only scales the MP4.
+  Declarations that were removed (not emitted / optimised away) are struck through in
+  the code instead of getting a chip. Long files show only the declaration lines that
+  fit (`--lines` picks another range), and full blocks fold extra chips into "+N more"
+  (hover lists them). GIF/MP4 export needs Playwright, a local Chrome/Chromium and
+  ffmpeg, and takes a few minutes (one frame at a time).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
