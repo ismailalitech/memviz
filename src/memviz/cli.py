@@ -13,7 +13,10 @@ from .analyze import analyze_compile, analyze_elf, compare
 
 def _parser():
     p = argparse.ArgumentParser(prog="memviz", description="Show where every C variable lives in an MCU's memory, "
-                                "read from the real ELF symbol table and DWARF.")
+                                "read from the real ELF symbol table and DWARF.",
+                                epilog="Other commands: memviz report (memory budget report), memviz diff (size "
+                                "difference between two builds), memviz verify (check on a board). "
+                                "Each has its own --help.")
     p.add_argument("sources", nargs="*", help="C source files (the first one is shown)")
     p.add_argument("--cc", help="arm-none-eabi-gcc | clang | armclang | iar | path to a compiler or toolchain "
                    "folder (default: auto, prefer arm-none-eabi-gcc)")
@@ -74,11 +77,116 @@ def build(args) -> dict:
     return analyze_compile(args.sources, tc, cpu, args.opt, cflags, args.build_dir, args.ld, args.mapfile)
 
 
+class _SizeParser(argparse.ArgumentParser):
+    """report/diff keep exit code 2 for "over budget", so usage errors exit with 1."""
+
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        self.exit(1, f"{self.prog}: error: {message}\n")
+
+
+def _top(text):
+    n = int(text)
+    if n < 0:
+        raise argparse.ArgumentTypeError("must be 0 (all) or more")
+    return n
+
+
+def _report_parser():
+    p = _SizeParser(prog="memviz report", description="Memory budget report for a linked ELF: regions, sections, "
+                    "largest symbols and bytes per file. Exit code 2 when a --budget is exceeded.")
+    p.add_argument("elf_pos", nargs="?", metavar="ELF", help="linked ELF (same as --elf)")
+    p.add_argument("--elf", help="linked ELF to report on")
+    p.add_argument("--map", dest="mapfile", help="linker map (GNU ld, armlink or IAR): region sizes and per-file bytes")
+    p.add_argument("--ld", help="GNU linker script (region origin and length)")
+    p.add_argument("--budget", action="append", default=[], metavar="NAME=VALUE",
+                   help="limit for flash, ram, a region or a section: a percentage of the region (90%%) or bytes "
+                   "with an optional K/M suffix (16K). May be repeated")
+    p.add_argument("--top", type=_top, default=20, metavar="N", help="symbols to list (default 20, 0 = all)")
+    p.add_argument("--format", choices=["text", "md", "json", "csv"], default="text")
+    p.add_argument("-o", "--output", metavar="FILE", help="write the report here instead of stdout")
+    return p
+
+
+def _diff_parser():
+    p = _SizeParser(prog="memviz diff", description="Size difference between two linked ELFs (old = base build). "
+                    "Exit code 2 when a --fail-on-growth limit is exceeded.")
+    p.add_argument("old", help="ELF of the base build")
+    p.add_argument("new", help="ELF of the new build")
+    p.add_argument("--map-old", help="linker map of the old build")
+    p.add_argument("--map-new", help="linker map of the new build")
+    p.add_argument("--ld", help="GNU linker script (region origin and length), used for both builds")
+    p.add_argument("--fail-on-growth", action="append", default=[], metavar="NAME=VALUE",
+                   help="allowed growth of flash, ram, a region or a section: bytes with an optional K/M suffix "
+                   "(1K, 0) or a percentage of the old size (2%%). May be repeated")
+    p.add_argument("--top", type=_top, default=20, metavar="N", help="changed symbols to list (default 20, 0 = all)")
+    p.add_argument("--format", choices=["text", "md", "json"], default="text")
+    p.add_argument("-o", "--output", metavar="FILE", help="write the diff here instead of stdout")
+    return p
+
+
+def _emit(text, path):
+    if path:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"memviz: wrote {path}")
+    else:
+        sys.stdout.write(text)
+
+
+def report_main(argv) -> int:
+    """memviz report: 0 = ok, 1 = usage or input error, 2 = a budget is exceeded."""
+    from . import reportfmt, sizes
+    p = _report_parser()
+    args = p.parse_args(argv)
+    if args.elf and args.elf_pos:
+        p.error("give the ELF once (positional or --elf)")
+    elf = args.elf or args.elf_pos
+    if not elf:
+        p.error("an ELF is required: memviz report --elf app.elf")
+    try:
+        rep = sizes.analyze(elf, mapfile=args.mapfile, ld=args.ld)
+        sizes.check_budgets(rep, args.budget)
+        _emit(reportfmt.render_report(rep, args.format, args.top), args.output)
+    except (sizes.UsageError, OSError) as e:
+        print(f"memviz report: error: {e}", file=sys.stderr)
+        return 1
+    if not rep["ok"]:
+        for ln in reportfmt.budget_lines(rep):
+            print(f"memviz: {ln}", file=sys.stderr)
+        return 2
+    return 0
+
+
+def diff_main(argv) -> int:
+    """memviz diff: 0 = ok, 1 = usage or input error, 2 = a growth limit is exceeded."""
+    from . import reportfmt, sizes
+    args = _diff_parser().parse_args(argv)
+    try:
+        old = sizes.analyze(args.old, mapfile=args.map_old, ld=args.ld)
+        new = sizes.analyze(args.new, mapfile=args.map_new, ld=args.ld)
+        d = sizes.diff(old, new)
+        sizes.check_growth(d, args.fail_on_growth)
+        _emit(reportfmt.render_diff(d, args.format, args.top), args.output)
+    except (sizes.UsageError, OSError) as e:
+        print(f"memviz diff: error: {e}", file=sys.stderr)
+        return 1
+    if not d["ok"]:
+        for ln in reportfmt.limit_lines(d):
+            print(f"memviz: {ln}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "verify":
         from .verify.cli import main as vmain
         return vmain(argv[1:])
+    if argv and argv[0] == "report":
+        return report_main(argv[1:])
+    if argv and argv[0] == "diff":
+        return diff_main(argv[1:])
     args = _parser().parse_args(argv)
     if args.list_compilers:
         for k, v in toolchains.available().items():

@@ -1,0 +1,99 @@
+Archive member included to satisfy reference by file (symbol)
+
+/opt/gcc/lib/libc.a(lib_a-memcpy.o)
+                              build/main.o (memcpy)
+
+Discarded input sections
+
+ .text          0x00000000        0x0 build/main.o
+ .text.unused_helper
+                0x00000000       0x24 build/main.o
+ .comment       0x00000000       0x27 build/uart.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x08000000         0x00020000         xr
+RAM              0x20000000         0x00008000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD build/main.o
+LOAD build/uart.o
+LOAD /opt/gcc/lib/libc.a
+                0x00000400                        _stack_size = 0x400
+
+.isr_vector     0x08000000       0x40
+ *(.isr_vector)
+ .isr_vector    0x08000000       0x40 build/main.o
+                0x08000000                vector_table
+
+.text           0x08000040      0x130
+ *(.text .text.*)
+ .text.main     0x08000040       0x58 build/main.o
+                0x08000040                main
+ .text.uart_write_blocking_with_timeout
+                0x08000098       0x7c build/uart.o
+                0x08000098                uart_write_blocking_with_timeout
+ *fill*         0x08000114        0x4 
+ .text.memcpy   0x08000118       0x58 /opt/gcc/lib/libc.a(lib_a-memcpy.o)
+                0x08000118                memcpy
+
+.glue_7         0x08000170        0x0
+ .glue_7        0x08000170        0x0 linker stubs
+
+.rodata         0x08000170       0x30
+ *(.rodata .rodata.*)
+ .rodata.str1.1
+                0x08000170       0x12 build/main.o
+                                  0x9 (size before relaxing)
+ .rodata.str1.1
+                0x08000182        0xd build/uart.o
+ *fill*         0x08000182        0x2 
+ .rodata.baud_table
+                0x08000184       0x1c build/uart.o
+
+.ARM.exidx
+ *(.ARM.exidx*)
+                0x080001a0                        _sidata = LOADADDR (.data)
+
+.data           0x20000000       0x10 load address 0x080001a0
+                0x20000000                        _sdata = .
+ *(.data .data.*)
+ .data.speed    0x20000000        0x4 build/uart.o
+                0x20000000                speed
+ .data.table    0x20000004        0xc build/main.o
+                0x20000010                        _edata = .
+
+.bss            0x20000010      0x120 load address 0x080001b0
+ *(.bss .bss.* COMMON)
+ .bss.rx_buffer
+                0x20000010      0x100 build/uart.o
+                0x20000010                rx_buffer
+ .bss.ticks     0x20000110        0x4 build/main.o
+ COMMON         0x20000114       0x1c build/main.o
+                0x20000114                scratch
+
+.a_very_long_output_section_name
+                0x20000130        0x8 load address 0x080001b0
+ .a_very_long_output_section_name
+                0x20000130        0x8 build/main.o
+
+/DISCARD/
+ *(.ARM.attributes.discard)
+OUTPUT(build/app.elf elf32-littlearm)
+LOAD linker stubs
+
+.debug_info     0x00000000      0x9a4
+ .debug_info    0x00000000      0x5a3 build/main.o
+ .debug_info    0x000005a3      0x401 build/uart.o
+
+.comment        0x00000000       0x26
+ .comment       0x00000000       0x26 build/main.o
+                                 0x27 (size before relaxing)
+
+.ARM.attributes
+                0x00000000       0x2e
+ .ARM.attributes
+                0x00000000       0x2e build/main.o

@@ -1,0 +1,68 @@
+###############################################################################
+#
+# IAR ELF Linker V9.50.1.380/W64 for ARM                  18/Dec/2026  10:12:44
+#
+#    Output file  =  C:\proj\Debug\Exe\app.out
+#    Map file     =  C:\proj\Debug\List\app.map
+#
+###############################################################################
+
+*******************************************************************************
+*** PLACEMENT SUMMARY
+***
+
+"A0":  place at address 0x800'0000 { ro section .intvec };
+"P1":  place in [from 0x800'0000 to 0x80f'ffff] { ro };
+define block CSTACK with size = 1K, alignment = 8 { };
+"P2":  place in [from 0x2000'0000 to 0x2001'ffff] {
+          rw, block CSTACK, block HEAP };
+
+  Section            Kind         Address    Size  Object
+  -------            ----         -------    ----  ------
+"A0":                                        0x40
+  .intvec            ro code   0x800'0000    0x40  startup_stm32f407xx.o [1]
+
+*******************************************************************************
+*** MODULE SUMMARY
+***
+
+    Module                 ro code  ro data  rw data
+    ------                 -------  -------  -------
+command line/config:
+    ------------------------------------------------
+    Total:
+
+C:\proj\Debug\Obj: [1]
+    main.o                     196       12      268
+    startup_stm32f407xx.o      420
+    system_stm32f4xx.o          48                 4
+    uart.o                   1 312       28    1 024
+    ------------------------------------------------
+    Total:                   1 976       40    1 296
+
+dl7M_tln.a: [2]
+    exit.o                       4
+    low_level_init.o             4
+    ------------------------------------------------
+    Total:                       8
+
+rt7M_tl.a: [3]
+    cexit.o                     10
+    copy_init3.o                46
+    zero_init3.o                58
+    ------------------------------------------------
+    Total:                     114
+
+    Gaps                         2
+    Linker created                       36    1 024
+----------------------------------------------------
+    Grand Total:             2 100       76    2 320
+
+
+*******************************************************************************
+*** ENTRY LIST
+***
+
+Entry                       Address   Size  Type      Object
+-----                       -------   ----  ----      ------
+main                     0x800'0041   0x58  Code  Gb  main.o [1]

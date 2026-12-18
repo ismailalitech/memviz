@@ -86,10 +86,12 @@ def berkeley_usage(binary) -> dict[str, int]:
     return {"text": text, "data": data, "bss": bss}
 
 
-def build_regions(binary=None, ld: str | None = None, mapfile: str | None = None):
-    """Return the MODEL.md `regions` list (FLASH first, then RAM)."""
-    mem, src = {}, "default"
-    if mapfile:
+def build_regions(binary=None, ld: str | None = None, mapfile: str | None = None,
+                  mem: dict[str, tuple[int, int]] | None = None):
+    """Return the MODEL.md `regions` list (FLASH first, then RAM).
+    `mem` is an already parsed region table of a map file (see mapfile.py)."""
+    mem, src = (dict(mem), "map") if mem else ({}, "default")
+    if not mem and mapfile:
         mem, src = parse_map(mapfile), "map"
     if not mem and ld:
         mem, src = parse_ld(ld), "ld"

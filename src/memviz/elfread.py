@@ -106,6 +106,7 @@ class Placement:
     literal_bytes: bytes | None = None
     key: int | None = None
     is_float: bool = False
+    cu: str | None = None  # source file of the compile unit (DW_AT_name), absolute when known
 
 
 class Binary:
@@ -432,8 +433,22 @@ class DwarfReader:
             self.exprp = DWARFExprParser(cu.structs)
             producer = top.attributes.get("DW_AT_producer")
             self.producer = producer.value.decode("utf-8", "replace") if producer else ""
+            n0 = len(self.out)
             self._walk(top, scope=None, frame_base=None)
+            cu_name = self._cu_name(top)
+            for p in self.out[n0:]:
+                p.cu = cu_name
         return self._dedupe(self.out)
+
+    @staticmethod
+    def _cu_name(top):
+        nm = top.attributes.get("DW_AT_name")
+        if nm is None:
+            return None
+        nm = nm.value.decode("utf-8", "replace") if isinstance(nm.value, bytes) else str(nm.value)
+        cd = top.attributes.get("DW_AT_comp_dir")
+        cd = cd.value.decode("utf-8", "replace") if cd is not None and isinstance(cd.value, bytes) else ""
+        return os.path.normpath(nm if os.path.isabs(nm) or not cd else os.path.join(cd, nm))
 
     def _decl(self, die):
         line = _attr(die, "DW_AT_decl_line")
