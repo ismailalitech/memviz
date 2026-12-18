@@ -16,6 +16,11 @@ video = ["playwright>=1.40"]
 verify = ["pyocd>=0.36", "unicorn>=2.0"]
 test = ["pytest>=7", "Pillow>=9"]
 
+[project.urls]
+Homepage = "https://github.com/ismailalitech/memviz"
+Repository = "https://github.com/ismailalitech/memviz"
+Changelog = "https://github.com/ismailalitech/memviz/blob/master/CHANGELOG.md"
+
 [project.scripts]
 memviz = "memviz.cli:main"
 
