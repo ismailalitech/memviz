@@ -35,6 +35,32 @@ memviz main.c --compare gcc,clang --json diff.json            # what differs bet
 memviz --list-compilers
 ```
 
+## In CI: memory budgets and size diffs
+
+```sh
+memviz report --elf build/app.elf --map build/app.map                 # regions, sections, top symbols, bytes per file
+memviz report --elf build/app.elf --ld link.ld --budget flash=90% --budget ram=80%   # exit code 2 when over budget
+memviz report --elf build/app.elf --map build/app.map --budget .bss=16K --top 30
+memviz report --elf build/app.elf --map build/app.map --format md >> "$GITHUB_STEP_SUMMARY"
+memviz report --elf build/app.elf --map build/app.map --format json -o size.json    # also: --format csv
+memviz diff base/app.elf build/app.elf --map-old base/app.map --map-new build/app.map
+memviz diff base/app.elf build/app.elf --fail-on-growth flash=1K --fail-on-growth ram=0 --format md
+```
+
+`report` prints Flash and RAM use the way `arm-none-eabi-size` counts them (Flash = text + data,
+RAM = data + bss), each section, the largest symbols and the bytes each object or source file
+contributes. Region sizes come from `--map` or `--ld`. Without them the report gives bytes only.
+`diff` compares two builds: region and section deltas, symbols added, removed, grown and shrunk,
+and per-file deltas. Per-file numbers come from the linker map (GNU ld input sections, the armlink
+"Image component sizes" table, the IAR "MODULE SUMMARY"). Without a map they come from DWARF
+compile units, and bytes that no file accounts for are listed as `(unattributed)`.
+
+Exit codes: 0 = within limits, 2 = a `--budget` or `--fail-on-growth` limit is exceeded,
+1 = usage or input error. The Markdown output starts with one headline line, for example
+`Flash 61.2% (80,456 / 131,072 B), RAM 23.4% (7,668 / 32,768 B)`, and folds the symbol and file
+tables into `<details>` blocks. Complete GitHub Actions and GitLab CI jobs are in
+[docs/CI.md](docs/CI.md).
+
 ## Command line
 
 ```
@@ -48,6 +74,14 @@ memviz main.c [more.c ...]
        [--lines 1-40] [--only-decls]
        [-o memviz.html] [--gif out.gif] [--mp4 out.mp4] [--size 1080x1350]
        [--json model.json] [--title ...] [--author ...] [--build-dir memviz-build]
+
+memviz report --elf app.elf [--map app.map] [--ld link.ld]
+       [--budget NAME=VALUE ...]                # NAME: flash | ram | region | section, VALUE: 90% or 16K
+       [--top N] [--format text|md|json|csv] [-o FILE]
+
+memviz diff old.elf new.elf [--map-old old.map] [--map-new new.map] [--ld link.ld]
+       [--fail-on-growth NAME=VALUE ...]        # allowed growth: bytes (1K, 0) or percent of the old size
+       [--top N] [--format text|md|json] [-o FILE]
 ```
 
 * **Compile mode** compiles each file with `-g -c -fno-common -ffreestanding -mcpu=... -mthumb -O..`
@@ -80,7 +114,8 @@ memviz main.c [more.c ...]
   initialises a `char x[]` is the array's contents, not a separate object.
 * **Heap**: `malloc(N)`, `calloc(a,b)`, `pvPortMalloc(N)` are found in the source (sizes
   with `sizeof` of DWARF types are evaluated) and marked *inferred*.
-* The JSON model is documented in [docs/MODEL.md](docs/MODEL.md).
+* The JSON model is documented in [docs/MODEL.md](docs/MODEL.md), together with the JSON
+  written by `memviz report` and `memviz diff`.
 
 ## Checking on real hardware: `memviz verify`
 
@@ -141,6 +176,12 @@ and `.noinit` values are reported as skipped, not as passed. Reports: `out/verif
   analysed (they appear in the JSON sections).
 * Object mode has no addresses: regions use the usual STM32 origins (0x0800 0000 /
   0x2000 0000) unless `--ld` or `--map` gives them; usage bars need ELF mode.
+* `report` and `diff`: Flash and RAM are the two totals `arm-none-eabi-size` gives. Extra memory
+  regions of a linker script (a second RAM, external flash) are not reported one by one. Put a
+  `--budget` on their sections instead. LLD map files are not read (DWARF is used then). The
+  armlink and IAR map parsers are tested on short excerpts only, not on a full vendor build.
+  Strings and constants that the linker merged across objects are listed as `(merged strings)`
+  and `(merged constants)`.
 * `verify`: IAR firmware builds are not supported (analyse an IAR ELF with `--elf`).
   Locals kept in registers at -O2 and functions that were fully inlined are reported
   as skipped, not checked. The FRDM-RW612 board definition is not enabled yet (external

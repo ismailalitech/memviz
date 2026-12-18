@@ -1,0 +1,31 @@
+# Changelog
+
+## 0.2.0 (2026-12-18)
+
+Added
+
+- `memviz report`: memory budget report for a linked ELF. Flash and RAM use (same numbers as
+  `arm-none-eabi-size`), sections, largest symbols and bytes per object or source file.
+  `--budget NAME=VALUE` sets a limit on flash, ram, a region or a section, as a percentage or in
+  bytes. Exit code 2 when a budget is exceeded, 1 for usage errors. Output as text, Markdown, JSON
+  or CSV.
+- `memviz diff old.elf new.elf`: region, section, symbol and per-file deltas between two builds.
+  `--fail-on-growth NAME=VALUE` sets the allowed growth. Exit code 2 when it is exceeded. Output as
+  text, Markdown or JSON.
+- Per-file attribution from linker maps: GNU ld input sections (one-line and two-line form, archive
+  members, merged string sections), the armlink "Image component sizes" table and the IAR
+  "MODULE SUMMARY". Without a map the DWARF compile unit of each symbol is used.
+- `--map` for `report` and `diff` also reads region sizes from armlink and IAR maps.
+- docs/CI.md: GitHub Actions and GitLab CI jobs (step summary, sticky pull-request comment, fail on
+  budget). docs/MODEL.md: the `report` and `diff` JSON documents.
+- New modules `memviz.sizes`, `memviz.mapfile`, `memviz.reportfmt`.
+
+Unchanged
+
+- The visualiser, `--json`, `--compare` and `memviz verify` behave as in 0.1.0. The JSON model is
+  still `"schema": 1`.
+
+## 0.1.0 (2026-12-11)
+
+- First version: animated memory map from the ELF symbol table and DWARF, compile mode, ELF mode,
+  compiler comparison, HTML/GIF/MP4 output, `memviz verify` on a board or the built-in simulator.

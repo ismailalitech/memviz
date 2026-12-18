@@ -114,3 +114,109 @@ memory order, except `heap_range`: `expected` is `"<lo>-<hi>"` (linker heap, hex
 `read` the pointer value (hex). `addr` is null for a value read from a register.
 Optional per check: `note` (e.g. `"arrived in r0"`). Optional on the block:
 `skipped: [{"decl", "reason"}]` (e.g. function never called, value only in a register).
+
+## report
+
+Written by `memviz report --format json`. It is a separate document, not part of the model
+above. `"schema": 1`, `"kind": "report"`. Sizes are bytes, addresses are plain integers.
+
+| field | type | meaning |
+|---|---|---|
+| `schema` | int | 1 |
+| `kind` | string | `"report"` |
+| `elf` | string | ELF path as given on the command line |
+| `map` | string or null | map path as given, null without `--map` |
+| `totals` | object | `{"text", "data", "bss"}` exactly as `arm-none-eabi-size` (Berkeley format) prints them |
+| `regions` | ReportRegion[] | always two, FLASH then RAM |
+| `sections` | ReportSection[] | loaded sections (SHF_ALLOC) with a size, in address order |
+| `symbols` | ReportSymbol[] | largest first, cut to `--top N` (`--top 0` = all) |
+| `symbol_count` | int | number of sized symbols before the cut |
+| `files` | ReportFile[] | bytes per object or source file, largest total first, `(unattributed)` last |
+| `attribution` | string | where `files` came from: `gnu-map` \| `armlink-map` \| `iar-map` \| `dwarf` \| `none` |
+| `budgets` | Budget[] | one entry per `--budget`, in command-line order (empty without budgets) |
+| `ok` | bool | false when at least one budget is exceeded (exit code 2) |
+| `warnings` | string[] | notes, for example an unrecognised map format |
+
+ReportRegion: `{"name": "FLASH", "ld_name": "FLASH" or null, "origin": 134217728, "size": 65536 or null, "used": 866, "percent": 1.3 or null, "remaining": 64670 or null, "source": "map"|"ld"|"elf"}`
+
+- `used`: FLASH = text + data, RAM = data + bss.
+- `size`, `percent` (one decimal) and `remaining` are null when neither `--map` nor `--ld` gave the
+  region length (`source: "elf"`, `origin` is then the address of the first executable section
+  for FLASH and of the first writable section for RAM).
+- `ld_name` is the region's name in the linker script or map (for example `ER_IROM1`).
+
+ReportSection: `{"name": ".bss", "addr": 536870928, "size": 280, "class": "bss"}`.
+`class` is decided by the section flags: `bss` = NOBITS, `data` = writable, `text` = executable,
+`rodata` = everything else. text + rodata is the `size` text column.
+
+ReportSymbol: `{"name": "rx_buffer", "addr": 536870936, "size": 256, "section": ".bss", "class": "bss", "file": "uart.o"}`.
+Function and object symbols with a size in a loaded section, one per address (when several
+symbols share an address the largest is kept, and of equal ones a global one). `file` is the object file whose map input section holds
+the address (GNU ld map), else the source file of its DWARF compile unit, else `"(unattributed)"`.
+
+ReportFile: `{"file": "uart.o", "text": 124, "rodata": 28, "data": 4, "bss": 256, "total": 412}`.
+
+- `gnu-map`: sizes of the map's input sections, classed by the flags of the ELF output section.
+  Archive members are named `libc.a(memcpy.o)`. Strings and constants that ld merged across
+  objects are the rows `(merged strings)` and `(merged constants)`.
+- `armlink-map`: the "Image component sizes" table (Code = text, RO Data = rodata, RW Data = data,
+  ZI Data = bss). `iar-map`: "MODULE SUMMARY" (ro code = text, ro data = rodata, rw data = data,
+  bss stays 0 because IAR does not split rw data there).
+- `dwarf`: the sizes of the symbols of each compile unit. Where symbols nest (entry points inside
+  one assembly routine) a byte is counted once, for the symbol at the lower address.
+- With `gnu-map` and `dwarf` the row `(unattributed)` holds what is left per class (padding, bytes
+  made by the linker script such as heap and stack, code without debug info), so each column adds
+  up to the section total of that class.
+- Paths are shown relative to the files' common directory, or to the current directory when they
+  share none. A file outside it is shown by its base name when that name is unique.
+
+Budget: `{"name": "ram", "kind": "region"|"section", "target": "RAM", "limit": "80%", "limit_bytes": 16384, "used": 2352, "ok": true, "over": 0}`.
+`name` and `limit` are the two halves of `--budget NAME=VALUE` as typed. A percentage is taken
+of the region size and rounded down to bytes. `ok` is `used <= limit_bytes`, `over` is the
+number of bytes above the limit (0 when ok).
+
+The CSV output (`--format csv`) is one table with the columns
+`kind,name,address,size,used,percent,remaining,class,section,file,text,rodata,data,bss`.
+`kind` is `region`, `section`, `symbol` or `file`, and cells that do not apply are empty.
+Addresses are hex strings there (`0x08000000`).
+
+## diff
+
+Written by `memviz diff old.elf new.elf --format json`. `"schema": 1`, `"kind": "diff"`.
+Every `delta` is new minus old, in bytes.
+
+| field | type | meaning |
+|---|---|---|
+| `schema` | int | 1 |
+| `kind` | string | `"diff"` |
+| `old`, `new` | object | `{"elf": path, "map": path or null}` |
+| `totals` | object | `{"text": {"old", "new", "delta"}, "data": {...}, "bss": {...}}` |
+| `regions` | DiffRegion[] | FLASH then RAM |
+| `sections` | DiffSection[] | every section of either build (unchanged ones have `delta` 0) |
+| `symbols` | DiffSymbol[] | only symbols whose size changed, largest absolute delta first, cut to `--top N` |
+| `symbol_changes` | object | `{"added", "removed", "grown", "shrunk"}` counts before the cut |
+| `files` | DiffFile[] | only files with a change, largest absolute delta first |
+| `attribution` | string | as in the report, of the new build |
+| `limits` | Limit[] | one entry per `--fail-on-growth` (empty without limits) |
+| `ok` | bool | false when at least one growth limit is exceeded (exit code 2) |
+| `warnings` | string[] | notes of both builds, prefixed `old:` / `new:` |
+
+DiffRegion: `{"name": "RAM", "ld_name": "RAM" or null, "size": 20480 or null, "old": 2352, "new": 3376, "delta": 1024, "percent_old": 11.5 or null, "percent_new": 16.5 or null}` (`size` is the new build's region size).
+
+DiffSection: `{"name": ".bss", "class": "bss", "old": 280, "new": 1304, "delta": 1024}`. A section
+missing in one build counts as 0 there.
+
+DiffSymbol: `{"name": "rx_buffer", "section": ".bss", "file": "uart.o", "old": 256, "new": 1280, "delta": 1024, "status": "grown"}`.
+`status`: `added` (old is 0), `removed` (new is 0), `grown`, `shrunk`. Symbols are matched by name.
+A name that occurs more than once in a build (statics of the same name in several files) is
+matched by name and file. `section` and `file` are those of the new build, or of the old build
+for a removed symbol.
+
+DiffFile: `{"file": "uart.o", "old": 556, "new": 2092, "delta": 1536, "text": 0, "rodata": 512, "data": 0, "bss": 1024}`.
+`old` and `new` are the file totals, the four class fields are deltas. When the two builds use
+different attribution sources (a map for one, DWARF for the other) `files` is empty and a
+warning says so.
+
+Limit: `{"name": "ram", "kind": "region"|"section", "target": "RAM", "limit": "0", "limit_bytes": 0, "delta": 1024, "ok": false, "over": 1024}`.
+`limit` is the VALUE of `--fail-on-growth NAME=VALUE` as typed: bytes with an optional K or M
+suffix, or a percentage of the old size (rounded down to bytes). `ok` is `delta <= limit_bytes`.

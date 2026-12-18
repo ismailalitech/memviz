@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "memviz"
-version = "0.1.0"
+version = "0.2.0"
 description = "Animated view of where every C variable lives in an MCU's memory, from real DWARF and symbols"
 readme = "README.md"
 license = {text = "MIT"}
