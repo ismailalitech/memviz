@@ -15,7 +15,7 @@ shows it as **optimised away**.
 ## Install
 
 ```sh
-pip install memviz                      # from PyPI (once published)
+pip install memviz                      # from PyPI (once published; see RELEASE-STEPS.md for the name check)
 pip install -e '.[video,verify,test]'   # from source
 ```
 

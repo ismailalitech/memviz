@@ -1,0 +1,14 @@
+- id: memviz-report
+  name: memviz memory budget
+  description: Fail when a linked ELF exceeds a memory budget (set args, e.g. [--elf, build/app.elf, --budget, flash=90%])
+  entry: memviz report
+  language: python
+  pass_filenames: false
+  always_run: true
+- id: memviz-tz
+  name: memviz TrustZone-M lint
+  description: Static boundary lint of a linked secure image (set args, e.g. [--elf, build/secure.elf])
+  entry: memviz tz
+  language: python
+  pass_filenames: false
+  always_run: true

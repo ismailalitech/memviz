@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-24)
+
+Packaging
+
+- PyPI metadata (classifiers, keywords, authors), release workflow with trusted publishing,
+  composite GitHub Action (`action.yml`) and pre-commit hooks (`.pre-commit-hooks.yaml`).
+  See RELEASE-STEPS.md.
 
 Added
 

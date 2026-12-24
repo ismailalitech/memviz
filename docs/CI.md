@@ -258,3 +258,27 @@ Any system works the same way: run `memviz report` after the link step, keep the
 map of the main branch, and run `memviz diff` against them in the merge request build. For
 trend tracking, store `memviz report --format json` (or `--format csv`) per build. The fields
 are described in [MODEL.md](MODEL.md).
+
+## Composite action and pre-commit
+
+```yaml
+- uses: ismailalitech/memviz@v0.3.0
+  with:
+    command: diff
+    base-elf: base/app.elf
+    elf: build/app.elf
+    args: --fail-on-growth flash=1K --fail-on-growth ram=0
+```
+
+`command: report` takes `elf`, optional `map`, and `args` such as `--budget flash=90%`. The
+Markdown output goes to the job summary; exit code 2 fails the step on a budget breach.
+
+Pre-commit (`.pre-commit-config.yaml`):
+
+```yaml
+- repo: https://github.com/ismailalitech/memviz
+  rev: v0.3.0
+  hooks:
+    - id: memviz-report
+      args: [--elf, build/app.elf, --budget, flash=90%]
+```
