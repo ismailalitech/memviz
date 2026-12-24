@@ -229,6 +229,45 @@ def presence_main(argv) -> int:
     return 2 if any(r["status"] in args.fail_on for r in res) else 0
 
 
+def _tz_parser():
+    p = argparse.ArgumentParser(
+        prog="memviz tz", description="Static TrustZone-M boundary lint for a linked secure Armv8-M ELF: secure "
+        "gateway veneers, entry function pointer parameters, and the secure / non-secure region map. States: ok, "
+        "review, not_checked, fail. No result means that the boundary is secure.")
+    p.add_argument("--elf", required=True, help="linked secure ELF (with .symtab, and -g for parameters and SAU table)")
+    p.add_argument("--map", dest="mapfile", help="linker map, for --region ATTR=@NAME")
+    p.add_argument("--region", action="append", default=[], metavar="ATTR=START+SIZE|ATTR=@NAME",
+                   help="ATTR is s, ns or nsc; @NAME is a memory region of the --map. May be repeated. A SAU table "
+                   "in the image (array of structs with RBAR and RLAR members) is found through DWARF")
+    p.add_argument("--ns-elf", metavar="FILE", help="non-secure image: check that the two do not overlap")
+    p.add_argument("--secure-alias-bit", type=int, metavar="N", help="address bit that is 1 in the secure alias "
+                   "(device specific, 28 on many parts)")
+    p.add_argument("--mpc-block", type=lambda v: int(v, 0), metavar="BYTES", help="block size of the memory "
+                   "protection controller (device specific)")
+    p.add_argument("--format", choices=["text", "md", "json"], default="text")
+    p.add_argument("-o", "--output", metavar="FILE")
+    p.add_argument("--fail-on", choices=["fail", "review", "not_checked", "never"], action="append", default=[],
+                   help="exit code 2 when a check is in this state (default: fail). May be repeated")
+    return p
+
+
+def tz_main(argv) -> int:
+    """memviz tz: 0 = done, 1 = usage or input error, 2 = a check is in a --fail-on state."""
+    from . import tz
+    args = _tz_parser().parse_args(argv)
+    try:
+        res = tz.analyze(args.elf, args.mapfile, args.region, args.ns_elf, args.secure_alias_bit, args.mpc_block)
+        if args.format == "json":
+            text = json.dumps(res, indent=1) + "\n"
+        else:
+            text = tz.render_md(res) if args.format == "md" else tz.render_text(res)
+        _emit(text, args.output)
+    except (tz.TzError, OSError) as e:
+        print(f"memviz tz: error: {e}", file=sys.stderr)
+        return 1
+    return 2 if any(c["state"] in (args.fail_on or ["fail"]) for c in res["checks"]) else 0
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "verify":
@@ -240,6 +279,8 @@ def main(argv=None):
         return diff_main(argv[1:])
     if argv and argv[0] == "presence":
         return presence_main(argv[1:])
+    if argv and argv[0] == "tz":
+        return tz_main(argv[1:])
     args = _parser().parse_args(argv)
     if args.list_compilers:
         for k, v in toolchains.available().items():

@@ -10,6 +10,12 @@ Added
   the evidence. Absence is not claimed when linked code lacks debug info, DWARF is split, the map is
   from another build, or a C++ mangled or size-0 symbol may be the function. Text, Markdown or JSON output,
   `--fail-on STATE` for CI. See the README section for the limits.
+- `memviz tz --elf secure.elf`: static TrustZone-M boundary lint for a linked secure Armv8-M image.
+  Checks the secure gateway veneers (form, stray SG patterns, placement, alignment), lists entry
+  functions with pointer parameters, and checks the region map (overlap, secure content in non-secure
+  memory, NSC size) from `--region` or a SAU table found through DWARF. Optional: non-secure image,
+  secure alias bit, MPC block size. Missing input is reported as `not_checked`, never as `ok`. Exit
+  code 2 on `fail`, or on the `--fail-on` states. See the README section for the limits.
 
 ## 0.2.0 (2026-12-18)
 

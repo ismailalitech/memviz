@@ -112,6 +112,53 @@ Honest limits:
   and from the DWARF producer. For C++ give the mangled name of a function that was not found. The `compiled_out` path was not covered by the v2 gate (those cases were dropped).
 * No CVE data, no fix or backport detection, no VEX output in this command.
 
+## TrustZone-M boundary lint: `memviz tz`
+
+```
+memviz tz --elf build/secure.elf
+memviz tz --elf secure.elf --map secure.map --region nsc=@VENEERS --region ns=0x20008000+32K --format md
+memviz tz --elf secure.elf --ns-elf app_ns.elf --secure-alias-bit 28 --mpc-block 512 --fail-on fail --fail-on not_checked
+```
+
+Reads a linked **secure** Armv8-M ELF and compares it with rules from Arm's public documents (each
+check prints its source). It is a static check of one file: no board, no register readback.
+
+| check | what is compared |
+|---|---|
+| TZ-V1 | each entry function (`__acle_se_X`) has a gateway `X`: SG, then B.W to the function (or an inline SG) |
+| TZ-V2 | no other SG bit pattern in non-secure callable (NSC) memory |
+| TZ-V3 | gateways are inside the NSC region, and nothing else from the image is |
+| TZ-V4 | the veneer vector starts on 32 bytes and is zero padded to 32 bytes |
+| TZ-P1 | entry functions with pointer parameters, and whether an address check (TT, `cmse_check_*`) is reachable |
+| TZ-R1 | regions do not overlap, after the 32-byte rounding of the SAU registers |
+| TZ-R2 | no section or load image of the secure ELF is in a non-secure region |
+| TZ-R3 | the NSC region is not larger than the gateways need |
+| TZ-R4 | `--ns-elf`: the non-secure image does not overlap the secure image or secure regions |
+| TZ-R5, TZ-R6 | `--secure-alias-bit`, `--mpc-block`: device specific, only on request |
+
+Regions come from `--region` and from a SAU table in the image: an array of structs with `RBAR` and
+`RLAR` members (and an optional `nsc` member), found through DWARF. Check states are `ok`, `review` (a
+human must look), `not_checked` (input is missing) and `fail`. The verdict is `fail`, `incomplete`,
+`review` or `no_findings`, in that order. Exit code: 2 when a check is in a `--fail-on` state (default
+`fail`), 1 for usage errors, else 0. Output: text, md, json.
+
+Honest limits:
+
+* No result means that the boundary is secure. `no_findings` only says that these checks found nothing.
+* TZ-P1 cannot tell whether a pointer is checked correctly, so a pointer parameter is always `review`.
+  SVC and indirect calls are not followed. Addresses passed as integers, or inside structures that a
+  pointer refers to, are not judged. Double fetches, register clearing and stack sealing are not checked.
+* A SAU table is assumed to be written unchanged to the SAU. Regions set by code, by an IDAU or by a
+  vendor controller (MPC, SPU, GTZC and similar) are not seen: without a table, give `--region`.
+  DMA and other bus masters are not covered.
+* Only memory described by ELF sections is compared. Heaps or stacks that exist only as addresses in
+  code are not seen.
+* TZ-P1 and the SAU table need `-g`; the gateway checks need an unstripped ELF.
+* Tested with GNU ld images only: three hand-built negative images and a clean one, 13 mutations of a
+  TF-M image, and 7 different unmodified TF-M images (two SoC families, no `fail`). The defects were
+  seeded by the author of the tool, so this shows that these defect shapes are found. It is not a
+  detection rate. No armlink, IAR or LLVM image was tested.
+
 ## Command line
 
 ```
@@ -133,6 +180,10 @@ memviz report --elf app.elf [--map app.map] [--ld link.ld]
 memviz diff old.elf new.elf [--map-old old.map] [--map-new new.map] [--ld link.ld]
        [--fail-on-growth NAME=VALUE ...]        # allowed growth: bytes (1K, 0) or percent of the old size
        [--top N] [--format text|md|json] [-o FILE]
+
+memviz tz --elf secure.elf [--map secure.map] [--region ATTR=START+SIZE|ATTR=@NAME ...]   # ATTR: s | ns | nsc
+       [--ns-elf app_ns.elf] [--secure-alias-bit N] [--mpc-block BYTES]
+       [--fail-on fail|review|not_checked|never ...] [--format text|md|json] [-o FILE]
 ```
 
 * **Compile mode** compiles each file with `-g -c -fno-common -ffreestanding -mcpu=... -mthumb -O..`
