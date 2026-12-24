@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "file": "example.c",
- "path": "/home/ali/memviz/examples/example.c",
+ "path": "~/memviz/examples/example.c",
  "lines": [
   "#include <stdint.h>",
   "#include <stdlib.h>",
@@ -723,7 +723,7 @@
    "gcc": {
     "schema": 1,
     "file": "example.c",
-    "path": "/home/ali/memviz/examples/example.c",
+    "path": "~/memviz/examples/example.c",
     "lines": [
      "#include <stdint.h>",
      "#include <stdlib.h>",
@@ -1443,7 +1443,7 @@
    "clang": {
     "schema": 1,
     "file": "example.c",
-    "path": "/home/ali/memviz/examples/example.c",
+    "path": "~/memviz/examples/example.c",
     "lines": [
      "#include <stdint.h>",
      "#include <stdlib.h>",

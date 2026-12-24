@@ -1,0 +1,28 @@
+EXAMPLE OUTPUT, redacted: the serial number of the debug probe is replaced by 000000000000000000000000.
+Newer versions of memviz do not print the serial number.
+
+memviz verify: STM32H573I-DK via pyocd 0.47.0 / STLINK-V3 000000000000000000000000
+result: PASSED (18/18 checks)
+
+    declaration           check          address     expected                  read
+ok  global_init           data_init      0x20000000  64000000                  64000000
+ok  global_uninit         bss_zero       0x20000014  00000000                  00000000
+ok  global_zero           bss_zero       0x2000000c  00000000                  00000000
+ok  rx_buffer             bss_zero       0x20000018  000000000000000000000000..0000000000000000000000000000000000000000
+ok  global_const          rodata_bytes   0x08000290  f4010000                  f4010000
+ok  message               rodata_bytes   0x08000294  48656c6c6f00              48656c6c6f00
+ok  ptr1                  data_init      0x20000004  a0020008                  a0020008
+ok  "Embedded"            literal_bytes  0x080002a0  456d62656464656400        456d62656464656400
+ok  ptr2                  rodata_bytes   0x0800029c  a9020008                  a9020008
+ok  "ARM"                 literal_bytes  0x080002a9  41524d00                  41524d00
+ok  ptr3                  bss_zero       0x20000118  00000000                  00000000
+ok  calls                 bss_zero       0x20000010  00000000                  00000000
+ok  seed                  data_init      0x20000008  1e000000                  1e000000
+ok  "Hello"               literal_bytes  0x080002ad  48656c6c6f00              48656c6c6f00
+ok  local                 stack_local    0x20002104  0a000000                  0a000000
+ok  buf                   stack_local    0x200020fc  48656c6c6f00              48656c6c6f00
+ok  p                     stack_local    0x200020f8  48656c6c6f00              48656c6c6f00
+ok  dyn                   heap_range     0x20002108  20000120-20001120         20000120
+
+skip a: add() never called
+skip b: add() never called

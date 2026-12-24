@@ -52,7 +52,7 @@ class PyOCDProbe(Probe):
         self.session.open()
         self.target = self.session.board.target
         probe = self.session.probe
-        self.name = f"pyocd {self._ver()} / {probe.product_name} {probe.unique_id}"
+        self.name = f"pyocd {self._ver()} / {probe.product_name}"      # no serial number: reports get published
         self._bps: set[int] = set()
 
     @staticmethod

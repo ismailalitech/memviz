@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "file": "mini.c",
-  "path": "/home/ali/memviz/tests/fixtures/mini.c",
+  "path": "~/memviz/tests/fixtures/mini.c",
   "lines": [
     "#include <stdlib.h>",
     "int counter = 5;",
