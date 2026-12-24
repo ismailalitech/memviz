@@ -15,7 +15,8 @@ def _parser():
     p = argparse.ArgumentParser(prog="memviz", description="Show where every C variable lives in an MCU's memory, "
                                 "read from the real ELF symbol table and DWARF.",
                                 epilog="Other commands: memviz report (memory budget report), memviz diff (size "
-                                "difference between two builds), memviz verify (check on a board). "
+                                "difference between two builds), memviz presence (is a function in the image), "
+                                "memviz verify (check on a board). "
                                 "Each has its own --help.")
     p.add_argument("sources", nargs="*", help="C source files (the first one is shown)")
     p.add_argument("--cc", help="arm-none-eabi-gcc | clang | armclang | iar | path to a compiler or toolchain "
@@ -178,6 +179,56 @@ def diff_main(argv) -> int:
     return 0
 
 
+def _presence_parser():
+    p = argparse.ArgumentParser(
+        prog="memviz presence", description="Is a function in this linked image, and if not, why not. Static "
+        "evidence only (symbol table, GNU ld map, DWARF); states: present, absent(reason), inconclusive(reason). "
+        "Statements are about this image build, never about vulnerability or reachability.")
+    p.add_argument("--elf", required=True, help="linked ELF (with .symtab and -g for the strongest answers)")
+    p.add_argument("--map", dest="mapfile", help="GNU ld map (needed to prove absence)")
+    p.add_argument("--function", action="append", default=[], metavar="NAME[:FILE.c]",
+                   help="function to look for; optional source file after a colon (used to match the object in "
+                   "the map). May be repeated")
+    p.add_argument("--functions-file", help="one NAME[:FILE.c] per line; # starts a comment")
+    p.add_argument("--source-file", help="source file of the function(s) without :FILE, e.g. net/ip/net_if.c")
+    p.add_argument("--source-root", help="folder holding the sources; with it a function that the source defines "
+                   "but DWARF has no DIE for is reported absent(compiled_out)")
+    p.add_argument("--format", choices=["text", "md", "json"], default="text")
+    p.add_argument("-o", "--output", metavar="FILE")
+    p.add_argument("--fail-on", choices=["absent", "present", "inconclusive"], action="append", default=[],
+                   help="exit code 2 when any function is in this state (default: never)")
+    return p
+
+
+def presence_main(argv) -> int:
+    """memviz presence: 0 = done, 1 = usage or input error, 2 = a --fail-on state occurred."""
+    from . import presence
+    args = _presence_parser().parse_args(argv)
+    specs = list(args.function)
+    try:
+        if args.functions_file:
+            with open(args.functions_file, encoding="utf-8") as f:
+                specs += [ln.split("#")[0].strip() for ln in f if ln.split("#")[0].strip()]
+        funcs = []
+        for sp in specs:
+            name, _, fil = sp.partition(":")
+            funcs.append((name.strip(), fil.strip() or args.source_file))
+        if not funcs:
+            raise presence.PresenceError("give --function NAME (repeatable) or --functions-file")
+        res = presence.analyze(args.elf, funcs, args.mapfile, args.source_root)
+        if args.format == "json":
+            text = json.dumps({"scope": presence.SCOPE_NOTE, "results": res}, indent=1) + "\n"
+        elif args.format == "md":
+            text = presence.render_md(res)
+        else:
+            text = presence.render_text(res)
+        _emit(text, args.output)
+    except (presence.PresenceError, OSError) as e:
+        print(f"memviz presence: error: {e}", file=sys.stderr)
+        return 1
+    return 2 if any(r["status"] in args.fail_on for r in res) else 0
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "verify":
@@ -187,6 +238,8 @@ def main(argv=None):
         return report_main(argv[1:])
     if argv and argv[0] == "diff":
         return diff_main(argv[1:])
+    if argv and argv[0] == "presence":
+        return presence_main(argv[1:])
     args = _parser().parse_args(argv)
     if args.list_compilers:
         for k, v in toolchains.available().items():

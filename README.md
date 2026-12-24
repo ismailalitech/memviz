@@ -61,6 +61,48 @@ Exit codes: 0 = within limits, 2 = a `--budget` or `--fail-on-growth` limit is e
 tables into `<details>` blocks. Complete GitHub Actions and GitLab CI jobs are in
 [docs/CI.md](docs/CI.md).
 
+
+## Is this function in the image? `memviz presence`
+
+```
+memviz presence --elf build/app.elf --map build/app.map --function parse_tlv:lib/tlv.c --function other_fn
+memviz presence --elf app.elf --map app.map --functions-file fns.txt --format json
+memviz presence --elf app.elf --map app.map --function f:src/f.c --source-root . --fail-on absent
+```
+
+For each function the answer is one of three states, with the evidence lines (symbol size and bind,
+map entry, DWARF finding) printed under it:
+
+* `present`: a defined function symbol, a kept `.text.<name>` input section, or a DWARF inlined
+  instance exists.
+* `absent(reason)`: `object_not_linked` (no object for the given source file is in the map),
+  `section_gc_discarded` (the section is listed under "Discarded input sections"), or
+  `compiled_out` (needs `--source-root`: the linked compile unit has no DWARF entry for a function
+  that the source file defines).
+* `inconclusive(reason)`: `lto`, `stripped`, `no_debug` or `possible_inline`.
+
+`absent` is reported only when the symbol is missing, the map proves the object was not linked or
+the section was discarded, and DWARF shows no inlined instance. Anything less stays `inconclusive`.
+Statements are about this image build ("not in this binary"): they are not a statement that the
+code is not vulnerable, and nothing is said about reachability. Exit code is 0 unless you pass
+`--fail-on absent|present|inconclusive` (then 2), 1 for usage errors. Output: text, md, json.
+
+Honest limits:
+
+* The rule was measured by its source project (fwvex) on 12 Zephyr/MCUboot CVEs, 64 images,
+  gcc 14.3.1, no LTO, not stripped, one board. That gate FAILED its pre-registered floor: of 4
+  default-app images where the oracle said the function is not in the image, only 1 was reported
+  absent; a linked object with a static function that has no symbol and no section (possibly
+  inlined or folded) is `inconclusive(possible_inline)` by design, and this is where the floor
+  was lost. On the same 28 truth-affected rows no row was reported absent (0 of 28, 95% upper
+  bound about 10%). Treat this as a safety regression test, not an accuracy claim.
+* `absent` needs a GNU ld map with `-g` DWARF and an unstripped ELF. armlink and IAR maps are not
+  read here. Without `:FILE.c` for a function, `object_not_linked` cannot be proven.
+* DWARF and symbols are read with pyelftools; function-name clones (`.isra`, `.part`, `.cold`,
+  `.constprop`) are treated as the function. LTO is recognised from `ltrans` objects in the map
+  only. The `compiled_out` path was not covered by the v2 gate (those cases were dropped).
+* No CVE data, no fix or backport detection, no VEX output in this command.
+
 ## Command line
 
 ```

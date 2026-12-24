@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Added
+
+- `memviz presence --elf app.elf --map app.map --function NAME[:FILE.c]`: static check whether a
+  function is in a linked image: present, absent (object_not_linked, section_gc_discarded,
+  compiled_out) or inconclusive (lto, stripped, no_debug, possible_inline), with the evidence.
+  Absence is never claimed when the evidence is inconclusive. Text, Markdown or JSON output,
+  `--fail-on STATE` for CI. See the README section for the limits.
+
 ## 0.2.0 (2026-12-18)
 
 Added
