@@ -1,4 +1,4 @@
-"""memviz tz: static TrustZone-M boundary lint for a linked secure Armv8-M ELF.
+"""memviz tz: static TrustZone-M boundary lint for a linked secure Armv8-M ELF.  EXPERIMENTAL.
 
 Checks the secure gateway veneers and the secure / non-secure region map against rules in Arm's public
 documents (see RULES). Nothing is read from a device. Missing input is `not_checked`, never `ok`, and no
@@ -9,7 +9,7 @@ import bisect
 import re
 from dataclasses import dataclass, field
 
-from . import mapfile
+from . import debuginfo, mapfile
 from .elfread import Binary, _attr, _name, _type_die, type_name, type_size
 
 SCOPE_NOTE = ("Static lint of this image only: no device was read, registers written at run time are not seen, "
@@ -37,6 +37,8 @@ SG = b"\x7f\xe9\x7f\xe9"
 PREFIX = "__acle_se_"
 MAX_LINES = 12
 UNREAD = "; region data may be missing"
+_POINTERS = ("DW_TAG_pointer_type", "DW_TAG_reference_type", "DW_TAG_rvalue_reference_type",
+             "DW_TAG_ptr_to_member_type")
 
 
 class TzError(Exception):
@@ -238,6 +240,10 @@ def check_stray(im: Image, gws, regions) -> Check:
         c.add("not_checked", "no gateway symbols, so a wanted SG cannot be told from a stray one")
         return c
     wanted = {g.addr for g in gws}
+    for g in gws:
+        if g.body is None and any(lo <= g.addr < hi for lo, hi, _ in wins):
+            c.add("review", f"function {g.name} at 0x{g.addr:08x} starts with SG in NSC memory but has no "
+                            f"{PREFIX}{g.name}: a gateway that no entry function declares")
     for lo, hi, label in wins:
         n = 0
         # contiguous file-backed bytes, so that a pattern across two adjoining sections is seen too
@@ -337,17 +343,32 @@ def _strip(t):
     return t
 
 
-def _has_pointer(t, depth=0) -> bool:
+def _has_pointer(t, seen: dict | None = None) -> bool | None:
+    """True, False, or None when the type is not (completely) described."""
+    seen = {} if seen is None else seen
     t = _strip(t)
-    if t is None or depth > 4:
-        return False
-    if t.tag in ("DW_TAG_pointer_type", "DW_TAG_reference_type"):
+    if t is None:
+        return None
+    if t.offset not in seen:
+        seen[t.offset] = None                       # a type that contains itself is damaged DWARF: stays None
+        seen[t.offset] = _pointer_in(t, seen)
+    return seen[t.offset]
+
+
+def _pointer_in(t, seen) -> bool | None:
+    if t.tag in _POINTERS:
         return True
+    if t.tag in ("DW_TAG_base_type", "DW_TAG_enumeration_type"):
+        return False
     if t.tag == "DW_TAG_array_type":
-        return _has_pointer(_type_die(t), depth + 1)
+        return _has_pointer(_type_die(t), seen)
     if t.tag in ("DW_TAG_structure_type", "DW_TAG_union_type", "DW_TAG_class_type"):
-        return any(_has_pointer(_type_die(m), depth + 1) for m in t.iter_children() if m.tag == "DW_TAG_member")
-    return False
+        if "DW_AT_declaration" in t.attributes or "DW_AT_signature" in t.attributes:
+            return None
+        found = [_has_pointer(_type_die(m), seen) for m in t.iter_children()
+                 if m.tag in ("DW_TAG_member", "DW_TAG_inheritance") and "DW_AT_external" not in m.attributes]
+        return True if True in found else None if None in found else False
+    return None
 
 
 def _sau_layout(var):
@@ -368,35 +389,78 @@ def _sau_layout(var):
     return type_size(st), mem["rbar"][0], mem["rlar"][0], mem.get("nsc"), type_size(arr)
 
 
-def scan_dwarf(im: Image, gws):
-    """({entry name: [(param, type, pointer?)]}, [SAU regions], [notes])."""
-    params, regions, notes = {}, [], []
-    if not im.b.has_dwarf:
-        return params, regions, notes
-    want = {n: g for g in gws for n in (g.name, PREFIX + g.name)}
-    done = set()
+@dataclass
+class Dwarf:
+    """What the debug info says about the entry functions and the SAU table."""
+    params: dict[str, list] = field(default_factory=dict)   # entry name -> [(param, type, pointer? or None)]
+    why: dict[str, str] = field(default_factory=dict)       # entry name -> reason why its parameters are not known
+    regions: list[Region] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    damage: list[str] = field(default_factory=list)
+
+
+def _entry_params(unit, die, entry):
+    """([(param, type, pointer?)], None) or (None, reason): only a unit with full debug info lists parameters."""
+    if unit.reduced:
+        return None, f"debug info of {unit.name or 'its unit'} is reduced (-g1 or split), parameters are not in it"
+    lists, names, d = [], set(), die
+    for _ in range(8):                              # an optimised copy can have fewer parameters than its origin
+        lists.append([p for p in d.iter_children()
+                      if p.tag in ("DW_TAG_formal_parameter", "DW_TAG_unspecified_parameters")])
+        names |= debuginfo.die_names(d)
+        ref = next((r for r in ("DW_AT_abstract_origin", "DW_AT_specification") if r in d.attributes), None)
+        if ref is None:
+            break
+        d = d.get_DIE_from_attribute(ref)
+    if not any(n in (entry, PREFIX + entry) or f"{len(n)}{n}" in entry for n in names):
+        return None, f"DWARF has another name for it ({', '.join(sorted(names)) or 'none'})"
+    ps = [("...", "variable arguments", True) if p.tag == "DW_TAG_unspecified_parameters" else
+          (_name(p) or "?", type_name(_type_die(p)), _has_pointer(_type_die(p))) for p in max(lists, key=len)]
+    if not ps and not _attr(die, "DW_AT_prototyped") and "C++" not in unit.producer:
+        return None, "defined without a prototype, so its parameters are not certain"
+    return ps, None
+
+
+def scan_dwarf(im: Image, gws) -> Dwarf:
+    out = Dwarf()
+    dw, out.damage = debuginfo.open_dwarf(im.b)
+    if dw is None:
+        out.notes += [d + UNREAD for d in out.damage]
+        return out
+    out.notes += out.damage
+    at = {a: g.name for g in gws for a in (g.addr, g.body) if a is not None}
+    done, reduced = set(), []
     try:
-        for cu in im.b.elf.get_dwarf_info().iter_CUs():
-            for d in cu.get_top_DIE().iter_children():
+        for cu in dw.iter_CUs():
+            unit, entries, sau = debuginfo.Unit(dw, cu), [], []
+            unit.files                              # raises when the line table header is damaged
+            for d in unit.top.iter_children():
+                unit.see(d)
                 if d.tag == "DW_TAG_subprogram":
-                    g = want.get(_name(d))
-                    if g is None or "DW_AT_declaration" in d.attributes or g.name in params:
-                        continue
-                    pc = d.attributes.get("DW_AT_low_pc")
-                    if pc is not None and pc.form == "DW_FORM_addr" and pc.value & ~1 not in (g.addr, g.body):
-                        continue                    # another function with the same name
-                    ps = [(_name(p) or "?", type_name(_type_die(p)), _has_pointer(_type_die(p)))
-                          for p in d.iter_children() if p.tag == "DW_TAG_formal_parameter"]
-                    if any(p.tag == "DW_TAG_unspecified_parameters" for p in d.iter_children()):
-                        ps.append(("...", "variable arguments", True))
-                    params[g.name] = ps
+                    # by address, not by name: another file can have a static function with the same name
+                    starts = [lo for lo, _ in debuginfo.code_ranges(dw, cu, d)[0]] if at else []
+                    entries += [(at[lo], d) for lo in starts if lo in at]
                 elif d.tag == "DW_TAG_variable" and "DW_AT_location" in d.attributes:
                     lay = _sau_layout(d)
                     if lay:
-                        _read_sau(im, d, lay, regions, notes, done)
+                        sau.append((d, lay))
+            for name, d in entries:
+                ps, why = _entry_params(unit, d, name)
+                if ps is None:
+                    out.why.setdefault(name, why)
+                else:
+                    out.params.setdefault(name, ps)
+            for d, lay in sau:
+                _read_sau(im, d, lay, out.regions, out.notes, done)
+            if unit.reduced and not unit.asm:
+                reduced.append(unit.name or "?")
     except Exception as e:                          # damaged or unknown DWARF: report, never guess
-        notes.append(f"DWARF could not be read completely ({type(e).__name__}: {e}){UNREAD}")
-    return params, regions, notes
+        out.damage.append(f"DWARF could not be read completely ({debuginfo.describe(e)})")
+        out.notes.append(out.damage[-1] + UNREAD)
+    if reduced:
+        out.notes.append(f"{len(reduced)} unit(s) with reduced debug info (-g1 or split), e.g. {reduced[0]}: a SAU table "
+                         f"there is not found{UNREAD}")
+    return out
 
 
 def _read_sau(im, die, lay, regions, notes, done):
@@ -473,20 +537,26 @@ def _reaches_check(im: Image, start: int):
     return None, len(seen)
 
 
-def check_params(im: Image, gws, params) -> Check:
+def check_params(im: Image, gws, dwarf: Dwarf) -> Check:
     c = Check("TZ-P1")
     entries = [g for g in gws if g.body is not None or g.addr is not None]
     if not entries:
         c.add("not_checked", "no entry functions found")
+    for d in dwarf.damage:
+        c.add("not_checked", f"{d}: the parameter lists cannot be trusted")
     for g in entries:
-        ps = params.get(g.name)
+        ps = dwarf.params.get(g.name)
         if ps is None:
-            c.add("not_checked", f"{g.name}: no DWARF for its parameters")
+            c.add("not_checked", f"{g.name}: {dwarf.why.get(g.name, 'no DWARF for its parameters')}")
             continue
         sig = f"{g.name}({', '.join(f'{t} {n}' for n, t, _ in ps) or 'void'})"
         ptrs = [n for n, _, p in ps if p]
-        if not ptrs:
+        unknown = [n for n, _, p in ps if p is None]
+        if unknown:
+            c.add("not_checked", f"{sig}: the type of {', '.join(unknown)} is not described in the debug info")
+        if not ptrs and not unknown:
             c.add("ok", f"{sig}: no pointer parameter" + (" (an integer can still carry an address)" if ps else ""))
+        if not ptrs:
             continue
         hit, n = _reaches_check(im, g.body if g.body is not None else g.addr)
         c.add("review", f"{sig}: caller-controlled pointer {', '.join(ptrs)}; " + (
@@ -570,6 +640,9 @@ def check_secure_in_ns(im: Image, regions, bit) -> Check:
         c.add("not_checked", "no non-secure region known")
         return c
     n = 0
+    for s in im.sections:
+        if not s.nobits and im.lma(s) is None:
+            c.add("not_checked", f"section {s.name} is in no load segment, its load address is unknown")
     for kind, name, lo, hi in im.spans():
         n += 1
         for r in ns:
@@ -648,7 +721,16 @@ def check_mpc(regions, block: int) -> Check:
 
 
 # ---------------------------------------------------------------- entry point
-def analyze(elf: str, mapfile_path: str | None = None, regions: list[str] | None = None, ns_elf: str | None = None,
+def analyze(elf: str, *args, **kwargs) -> dict:
+    try:
+        return _analyze(elf, *args, **kwargs)
+    except (TzError, OSError):
+        raise
+    except Exception as e:                          # last line of defence: a damaged file gets no verdict
+        raise TzError(f"{elf}: cannot be analysed ({debuginfo.describe(e)})") from e
+
+
+def _analyze(elf: str, mapfile_path: str | None = None, regions: list[str] | None = None, ns_elf: str | None = None,
             alias_bit: int | None = None, mpc_block: int | None = None) -> dict:
     im = Image(elf)
     arch = _cpu_arch(im.b)
@@ -661,10 +743,10 @@ def analyze(elf: str, mapfile_path: str | None = None, regions: list[str] | None
     mem = mapfile.parse_regions(mapfile_path) if mapfile_path else {}
     given = [parse_region(s, mem) for s in regions or []]
     gws = find_gateways(im)
-    params, sau, notes = scan_dwarf(im, gws)
-    regs = given + sau
+    dwarf = scan_dwarf(im, gws)
+    regs, notes = given + dwarf.regions, debuginfo.section_damage(im.b) + dwarf.notes
     checks = [check_form(im, gws), check_stray(im, gws, regs), check_placement(im, gws, regs), check_vector(im, gws),
-              check_params(im, gws, params), check_overlap(regs, notes), check_secure_in_ns(im, regs, alias_bit),
+              check_params(im, gws, dwarf), check_overlap(regs, notes), check_secure_in_ns(im, regs, alias_bit),
               check_nsc_size(im, gws, regs)]
     if ns_elf:
         checks.append(check_ns_image(im, Image(ns_elf), regs, alias_bit))
@@ -678,8 +760,8 @@ def analyze(elf: str, mapfile_path: str | None = None, regions: list[str] | None
            for c in checks]
     out += [{"id": i, "title": t, "state": "not_requested", "evidence": [], "rule": r}
             for i, (t, r) in RULES.items() if i not in ran]
-    return {"tool": "memviz tz", "elf": elf, "arch": V8M_ARCH[arch], "verdict": VERDICT[worst], "scope": SCOPE_NOTE,
-            "notes": notes, "checks": out,
+    return {"tool": "memviz tz", "status": "experimental", "elf": elf, "arch": V8M_ARCH[arch],
+            "verdict": VERDICT[worst], "scope": SCOPE_NOTE, "notes": notes, "checks": out,
             "gateways": [{"name": g.name, "address": g.addr, "target": g.body} for g in gws],
             "regions": [{"attr": r.attr, "start": r.start, "end": r.end, "label": r.label, "source": r.source}
                         for r in regs]}

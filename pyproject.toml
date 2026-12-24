@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "memviz-mcu"
 version = "0.3.0"
-description = "Firmware memory maps, size budgets and security checks from ELF/DWARF and linker map files: HTML/GIF map, CI report/diff, function-presence check, TrustZone-M veneer/SAU lint."
+description = "Firmware memory maps, size budgets and security checks from ELF/DWARF and linker map files: HTML/GIF map, CI report/diff. Function-presence check and TrustZone-M veneer/SAU lint are experimental: gate failed, see limits."
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Ali Ismail"}]

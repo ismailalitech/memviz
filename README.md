@@ -14,6 +14,8 @@ Everything shown comes from the binary. The few things a binary cannot tell
 memviz never guesses a location: if the compiler removed something, memviz
 shows it as **optimised away**.
 
+The commands `memviz presence` and `memviz tz` are **experimental: gate failed, see limits** in their sections.
+
 ## Install
 
 ```sh
@@ -70,7 +72,11 @@ tables into `<details>` blocks. Complete GitHub Actions and GitLab CI jobs are i
 [docs/CI.md](docs/CI.md).
 
 
-## Is this function in the image? `memviz presence`
+## Is this function in the image? `memviz presence` (experimental)
+
+> **Experimental: gate failed, see limits.** The first blind test of this command failed (false `absent`
+> answers and crashes, see "Honest limits"). The causes are fixed, but no independent test has passed since.
+> Do not use an answer as the only evidence for a security statement.
 
 ```
 memviz presence --elf build/app.elf --map build/app.map --function parse_tlv:lib/tlv.c --function other_fn
@@ -81,46 +87,63 @@ memviz presence --elf app.elf --map app.map --function f:src/f.c --source-root .
 For each function the answer is one of three states, with the evidence lines (symbol size and bind,
 map entry, DWARF finding) printed under it:
 
-* `present`: a defined function symbol, a kept `.text.<name>` input section, or a DWARF inlined
-  instance exists.
+* `present`: a defined function symbol, a kept `.text.<name>` input section, or a DWARF function with code
+  or an inlined instance exists. With `:FILE.c` it must belong to that file.
 * `absent(reason)`: `object_not_linked` (no object for the given source file is in the map),
   `section_gc_discarded` (the section is listed under "Discarded input sections"), or
   `compiled_out` (needs `--source-root`: the linked compile unit has no DWARF entry for a function
   that the source file defines).
-* `inconclusive(reason)`: `lto`, `stripped`, `no_debug`, `possible_inline` or `incomplete_evidence`.
-  The last one means that the map says "not linked" or "discarded" but something weakens that proof;
-  the `blocks absent:` lines say what: a linked object with code but without debug info (an inlined
-  copy could hide there), split DWARF, a map that does not match the ELF, a size-0 or C++ mangled
-  symbol of that name, a definition in DWARF that the map does not explain, or a function that the
-  compiler marked as inlined (it may be folded into a constant).
+* `inconclusive(reason)`: `lto`, `stripped`, `no_debug`, `debug_unreadable`, `possible_inline`,
+  `file_unconfirmed` or `incomplete_evidence`. `file_unconfirmed` means that a function of this name is in the
+  image, but nothing proves that it is the one of the file. `incomplete_evidence` means that the map says "not linked"
+  or "discarded" but something weakens that proof; the `blocks absent:` lines say what.
 
-`absent` is reported only when the symbol is missing, the map proves the object was not linked or
-the section was discarded, and DWARF shows no inlined instance. Anything less stays `inconclusive`.
+`absent` needs all of this, and anything less stays `inconclusive`:
+
+* no symbol, kept section, DWARF function or inlined instance has the name (for the file that was asked);
+* the map is complete and belongs to the ELF: same address and size for every loaded section, input sections
+  for all code, the same symbols at the same addresses. A truncated or foreign map proves nothing;
+* all linked code is covered, byte by byte, by readable GNU C/C++ debug info at `-g` (`-g2`) level. One object
+  without `-g`, with `-g1`, with split DWARF or built by clang (its `nodebug` functions can be inlined without
+  a trace) blocks the answer, also when it was merged with `ld -r`. Accepted without it are only: assembly files that
+  were assembled with `-g`, and libgcc, libc, libm and similar inside a cross toolchain's folder
+  (`.../lib/gcc/<triplet>/<version>/`, `.../<triplet>/lib/`). A project archive with such a name is not;
+* for a given file: objects are matched by path and by the compile units found in them. `b/util.o` says nothing
+  about `a/util.c`.
+
 Statements are about this image build ("not in this binary"): they are not a statement that the
-code is not vulnerable, and nothing is said about reachability. Exit code is 0 unless you pass
-`--fail-on absent|present|inconclusive` (then 2), 1 for usage errors. Output: text, md, json.
+code is not vulnerable, and nothing is said about reachability. Exit code: 0 when the question was answered (in any
+state), 1 for usage errors and missing files, 2 when the ELF or its debug info is damaged or unreadable
+(for example zstd-compressed debug sections; the answers that are still possible are printed and stderr says
+what is wrong) or when a `--fail-on absent|present|inconclusive` state occurred. Output: text, md, json.
 
 Honest limits:
 
-* The rule was measured by its source project (fwvex) on 12 Zephyr/MCUboot CVEs, 64 images,
-  gcc 14.3.1, no LTO, not stripped, one board. That gate FAILED its pre-registered floor: of 4
+* **Blind test, 24 Dec 2026: failed.** On 67 images (334 questions) and 37 damaged files built by another person,
+  the version before this one gave 10 false `absent` answers from 6 inputs, 3 `present` answers for the wrong file,
+  and 62 crashes. The corpus is now in `tests/fixtures/blind` and gives 0 / 0 / 0, but the fix was made with these
+  cases at hand, so this is a regression test and not a measurement.
+* The rule was also measured by its source project (fwvex) on 12 Zephyr/MCUboot CVEs, 64 images,
+  gcc 14.3.1, no LTO, not stripped, one board. That gate FAILED its pre-registered floor as well: of 4
   default-app images where the oracle said the function is not in the image, only 1 was reported
   absent; a linked object with a static function that has no symbol and no section (possibly
-  inlined or folded) is `inconclusive(possible_inline)` by design, and this is where the floor
-  was lost. On the same 28 truth-affected rows no row was reported absent (0 of 28, 95% upper
-  bound about 10%). Treat this as a safety regression test, not an accuracy claim.
-* `absent` needs a GNU ld map with `-g` DWARF for all linked application code and an unstripped ELF.
-  armlink and IAR maps are not read here. Without `:FILE.c` for a function (or with a header file),
-  `object_not_linked` cannot be proven.
-* Toolchain runtime archives (libgcc, libc, libm, libstdc++, ...) and objects named `*.S.o`/`*.S.obj`
-  may lack debug info without blocking `absent`. Objects merged with `ld -r` are checked as one
-  object, so a part of them without debug info is not noticed.
+  inlined or folded) is `inconclusive(possible_inline)` by design. No function that is in an image was
+  reported absent (0 of 28 rows, 95% upper bound about 10%).
+* Not detected: a function that a macro renames in its source file, when the question has no `:FILE.c` and another
+  function with the original name was discarded; code that was compiled under another file name *and* renamed; compiler output that was assembled
+  later with `-g` and has no `.comment` section; machine code stored as data (a second image, a binary blob);
+  files whose damage still looks like valid debug info.
+* `absent` needs a GNU ld map and an unstripped ELF. armlink, IAR, lld and gold maps are not read here. Without
+  `:FILE.c` for a function (or with a header file), `object_not_linked` cannot be proven.
 * DWARF and symbols are read with pyelftools; function-name clones (`.isra`, `.part`, `.cold`,
   `.constprop`) are treated as the function. LTO is recognised from object names in the map
-  and from the DWARF producer. For C++ give the mangled name of a function that was not found. The `compiled_out` path was not covered by the v2 gate (those cases were dropped).
+  and from the DWARF producer. For C++ give the mangled name of a function that was not found.
 * No CVE data, no fix or backport detection, no VEX output in this command.
 
-## TrustZone-M boundary lint: `memviz tz`
+## TrustZone-M boundary lint: `memviz tz` (experimental)
+
+> **Experimental: gate failed, see limits.** The first blind test of this command failed (an unsafe `ok`, see
+> "Honest limits"). The cause is fixed, but no independent test has passed since.
 
 ```
 memviz tz --elf build/secure.elf
@@ -134,7 +157,7 @@ check prints its source). It is a static check of one file: no board, no registe
 | check | what is compared |
 |---|---|
 | TZ-V1 | each entry function (`__acle_se_X`) has a gateway `X`: SG, then B.W to the function (or an inline SG) |
-| TZ-V2 | no other SG bit pattern in non-secure callable (NSC) memory |
+| TZ-V2 | no other SG bit pattern in non-secure callable (NSC) memory; a function there that starts with SG but has no `__acle_se_` symbol is `review` |
 | TZ-V3 | gateways are inside the NSC region, and nothing else from the image is |
 | TZ-V4 | the veneer vector starts on 32 bytes and is zero padded to 32 bytes |
 | TZ-P1 | entry functions with pointer parameters, and whether an address check (TT, `cmse_check_*`) is reachable |
@@ -152,6 +175,10 @@ human must look), `not_checked` (input is missing) and `fail`. The verdict is `f
 
 Honest limits:
 
+* **Blind test, 24 Dec 2026: failed.** On 56 images (53 with a defect) built by another person, one answer was
+  unsafe: with `-g1`, which does not record parameters, a pointer parameter was reported as "no pointer
+  parameter" and the verdict was `no_findings`. Reduced (`-g1`), split, damaged or missing debug info is now `not_checked`.
+  The corpus is in `tests/fixtures/blind`; it is a regression test now, not a measurement.
 * No result means that the boundary is secure. `no_findings` only says that these checks found nothing.
 * TZ-P1 cannot tell whether a pointer is checked correctly, so a pointer parameter is always `review`.
   SVC and indirect calls are not followed. Addresses passed as integers, or inside structures that a
@@ -161,7 +188,8 @@ Honest limits:
   DMA and other bus masters are not covered.
 * Only memory described by ELF sections is compared. Heaps or stacks that exist only as addresses in
   code are not seen.
-* TZ-P1 and the SAU table need `-g`; the gateway checks need an unstripped ELF.
+* TZ-P1 and the SAU table need `-g` (`-g2`). A SAU table in an object without any debug info is not found and not
+  reported. The gateway checks need an unstripped ELF.
 * Tested with GNU ld images only: three hand-built negative images and a clean one, 13 mutations of a
   TF-M image, and 7 different unmodified TF-M images (two SoC families, no `fail`). The defects were
   seeded by the author of the tool, so this shows that these defect shapes are found. It is not a
@@ -189,6 +217,11 @@ memviz diff old.elf new.elf [--map-old old.map] [--map-new new.map] [--ld link.l
        [--fail-on-growth NAME=VALUE ...]        # allowed growth: bytes (1K, 0) or percent of the old size
        [--top N] [--format text|md|json] [-o FILE]
 
+# experimental: gate failed, see limits
+memviz presence --elf app.elf [--map app.map] --function NAME[:FILE.c] ... [--functions-file FILE]
+       [--source-root DIR] [--fail-on absent|present|inconclusive ...] [--format text|md|json] [-o FILE]
+
+# experimental: gate failed, see limits
 memviz tz --elf secure.elf [--map secure.map] [--region ATTR=START+SIZE|ATTR=@NAME ...]   # ATTR: s | ns | nsc
        [--ns-elf app_ns.elf] [--secure-alias-bit N] [--mpc-block BYTES]
        [--fail-on fail|review|not_checked|never ...] [--format text|md|json] [-o FILE]
@@ -264,8 +297,8 @@ SKIPPED and switch on automatically when they are installed.
 Run on an STM32H573I-DK (ST-LINK V3, pyocd 0.47.0, clang): `tests/fixtures/placements.c`
 passed **23/23** checks, `examples/example.c` passed **18/18**. Each run backed up the first
 8 KB of flash and restored it byte-exact (verified). Locals that live only in registers
-and `.noinit` values are reported as skipped, not as passed. Reports: `out/verify-h573.txt`,
-`out/verify-h573-example.txt`. gcc (arm-none-eabi 13.2.1) and clang matrices pass on the host.
+and `.noinit` values are reported as skipped, not as passed. Sample report (probe serial number
+removed): `examples/verify-h573i-dk-example.txt`. gcc (arm-none-eabi 13.2.1) and clang matrices pass on the host.
 
 ## Limitations / decisions
 

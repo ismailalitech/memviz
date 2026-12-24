@@ -15,8 +15,9 @@ def _parser():
     p = argparse.ArgumentParser(prog="memviz", description="Show where every C variable lives in an MCU's memory, "
                                 "read from the real ELF symbol table and DWARF.",
                                 epilog="Other commands: memviz report (memory budget report), memviz diff (size "
-                                "difference between two builds), memviz presence (is a function in the image), "
-                                "memviz verify (check on a board). "
+                                "difference between two builds), memviz verify (check on a board). "
+                                "Experimental, gate failed, see limits in the README: memviz presence (is a function "
+                                "in the image), memviz tz (TrustZone-M boundary lint). "
                                 "Each has its own --help.")
     p.add_argument("sources", nargs="*", help="C source files (the first one is shown)")
     p.add_argument("--cc", help="arm-none-eabi-gcc | clang | armclang | iar | path to a compiler or toolchain "
@@ -181,14 +182,15 @@ def diff_main(argv) -> int:
 
 def _presence_parser():
     p = argparse.ArgumentParser(
-        prog="memviz presence", description="Is a function in this linked image, and if not, why not. Static "
+        prog="memviz presence", description="[experimental: gate failed, see limits in the README] "
+        "Is a function in this linked image, and if not, why not. Static "
         "evidence only (symbol table, GNU ld map, DWARF); states: present, absent(reason), inconclusive(reason). "
         "Statements are about this image build, never about vulnerability or reachability.")
     p.add_argument("--elf", required=True, help="linked ELF (with .symtab and -g for the strongest answers)")
     p.add_argument("--map", dest="mapfile", help="GNU ld map (needed to prove absence)")
     p.add_argument("--function", action="append", default=[], metavar="NAME[:FILE.c]",
-                   help="function to look for; optional source file after a colon (used to match the object in "
-                   "the map). May be repeated")
+                   help="function to look for; optional source file after a colon: the answer is then about "
+                   "the function of that file only. Give enough folders to make the path unique. May be repeated")
     p.add_argument("--functions-file", help="one NAME[:FILE.c] per line; # starts a comment")
     p.add_argument("--source-file", help="source file of the function(s) without :FILE, e.g. net/ip/net_if.c")
     p.add_argument("--source-root", help="folder holding the sources; with it a function that the source defines "
@@ -201,7 +203,8 @@ def _presence_parser():
 
 
 def presence_main(argv) -> int:
-    """memviz presence: 0 = done, 1 = usage or input error, 2 = a --fail-on state occurred."""
+    """memviz presence: 0 = done, 1 = usage or input error, 2 = damaged or unreadable ELF or debug info, or a
+    --fail-on state occurred."""
     from . import presence
     args = _presence_parser().parse_args(argv)
     specs = list(args.function)
@@ -215,9 +218,10 @@ def presence_main(argv) -> int:
             funcs.append((name.strip(), fil.strip() or args.source_file))
         if not funcs:
             raise presence.PresenceError("give --function NAME (repeatable) or --functions-file")
-        res = presence.analyze(args.elf, funcs, args.mapfile, args.source_root)
+        res, damage = presence.analyze_all(args.elf, funcs, args.mapfile, args.source_root)
         if args.format == "json":
-            text = json.dumps({"scope": presence.SCOPE_NOTE, "results": res}, indent=1) + "\n"
+            text = json.dumps({"scope": presence.SCOPE_NOTE, "status": "experimental", "problems": damage, "results": res},
+                              indent=1) + "\n"
         elif args.format == "md":
             text = presence.render_md(res)
         else:
@@ -225,13 +229,16 @@ def presence_main(argv) -> int:
         _emit(text, args.output)
     except (presence.PresenceError, OSError) as e:
         print(f"memviz presence: error: {e}", file=sys.stderr)
-        return 1
-    return 2 if any(r["status"] in args.fail_on for r in res) else 0
+        return 2 if isinstance(e, presence.DamagedInput) else 1
+    for d in damage:
+        print(f"memviz presence: warning: {args.elf}: {d}", file=sys.stderr)
+    return 2 if damage or any(r["status"] in args.fail_on for r in res) else 0
 
 
 def _tz_parser():
     p = argparse.ArgumentParser(
-        prog="memviz tz", description="Static TrustZone-M boundary lint for a linked secure Armv8-M ELF: secure "
+        prog="memviz tz", description="[experimental: gate failed, see limits in the README] "
+        "Static TrustZone-M boundary lint for a linked secure Armv8-M ELF: secure "
         "gateway veneers, entry function pointer parameters, and the secure / non-secure region map. States: ok, "
         "review, not_checked, fail. No result means that the boundary is secure.")
     p.add_argument("--elf", required=True, help="linked secure ELF (with .symtab, and -g for parameters and SAU table)")

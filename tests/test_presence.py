@@ -279,8 +279,184 @@ def test_map_of_another_build_blocks_absence(tmp_path):
     assert _one(img, "zz", "zz.c")["status"] == "absent"          # with its own map the proof holds
 
 
-def test_runtime_archives_and_asm_do_not_block():
-    for o in ("/opt/arm/lib/libgcc.a(_udivsi3.o)", "/usr/lib/libc_nano.a(libc_a-memcpy.o)", "/x/crti.o"):
-        assert presence._RUNTIME.search(o)
-    assert not presence._RUNTIME.search("app/libcrypto.a(sha.o)")
-    assert presence._ASM_OBJ.search("a/lib.a(vector_table.S.obj)")
+def test_runtime_archives_need_a_toolchain_path():
+    tc = "/opt/arm-gnu/bin/../lib/gcc/arm-none-eabi/14.3.1/thumb/v7-m/nofp/"
+    for o in (tc + "libgcc.a(_udivsi3.o)", tc + "../../../../../../../arm-none-eabi/lib/thumb/libc_nano.a(libc_a-memcpy.o)",
+              "/usr/lib/arm-none-eabi/newlib/thumb/v7e-m/nofp/libm.a(s_sin.o)", tc + "crti.o",
+              "C:/gcc/lib/gcc/arm-none-eabi/13.2.1/libgcc.a(x.o)", "C:\\gcc\\arm-none-eabi\\lib\\libc.a(x.o)"):
+        assert presence._is_runtime(o), o
+    for o in ("libm.a(u.o)", "app/libm.a(u.o)", "/work/fw/lib/libgcc.a(u.o)", "arm-none-eabi/lib/libm.a(u.o)",
+              tc + "libcrypto.a(sha.o)", tc + "u.o"):
+        assert not presence._is_runtime(o), o
+
+
+def test_path_rel():
+    rel = presence.path_rel
+    assert rel("/w/src/a/util.c", "a/util.c") == rel("/w/src/a/util.c", "util.c") == rel("util.c", "a/util.c") == "yes"
+    assert rel("/w/a/util.c", "b/util.c") == rel("/w/a/util.c", "a/utils.c") == "no"
+    assert rel("/w/x/a/util.c", "y/a/util.c") == rel("/w/a/Util.c", "a/util.c") == "maybe"
+
+
+# ---------------------------------------------------------------- more images where the code IS linked
+
+BODY = "{ *(volatile int *)0x40000000 = 0x1234567; for (int i = 0; i < x; i++) *(volatile int *)0x40000004 = i; return x; }"
+TWO = "volatile int out;\nextern int g(int), k(int);\nint main(void) { out = g(3) + k(4); return out; }\n"
+ONE = "volatile int out;\nextern int g(int);\nint main(void) { out = g(3); return out; }\n"
+
+
+def _never_absent(img, queries, fn="f"):
+    for q in queries:
+        for root in (None, img[0]):
+            r = _one(img, fn, q, source_root=root)
+            assert r["status"] != "absent", (q, r)
+
+
+def test_renamed_by_macro_with_source(tmp_path):
+    """compiled_out: the source defines f, DWARF has no f, but the code is there under another name."""
+    src = "#define f vnd_f\nint f(int x) %s\nint g(int x) { return f(x); }\n" % BODY
+    img = _link(tmp_path, {"main.c": ONE, "lib.c": src})
+    _never_absent(img, ["lib.c", None])
+    assert any("vnd_f" in e for e in _one(img, "f", "lib.c", source_root=img[0])["evidence"])
+
+
+def test_source_of_another_version_is_no_proof(tmp_path):
+    img = _link(tmp_path, {"main.c": ONE, "lib.c": "#define f vnd_f\nint f(int x) %s\nint g(int x) { return f(x); }\n" % BODY})
+    text = open(os.path.join(img[0], "lib.c")).read()
+    with open(os.path.join(img[0], "lib.c"), "w") as fh:
+        fh.write("/* new\n * header\n * text\n */\n\n\n" + text)
+    _never_absent(img, ["lib.c"])
+
+
+def test_merged_twin_with_source(tmp_path):
+    src = "static int t(int x) %s\nstatic int f(int x) %s\nint g(int x) { return t(x) + t(x + 1) + t(x + 2); }\n" \
+          "int k(int x) { return f(x) + f(x + 5) + f(x + 6); }\n" % (BODY, BODY)
+    img = _link(tmp_path, {"main.c": TWO, "lib.c": src}, common=("-Os", "-g"))
+    _never_absent(img, ["lib.c", None])
+
+
+def test_compiled_then_assembled_with_g(tmp_path):
+    """An object from compiler output (.s) assembled with -g has debug info, but of the assembler only."""
+    lib = "static inline __attribute__((always_inline)) int f(int x) %s\nint g(int x) { return f(x); }\n" % BODY
+    exe = toolchains.find("gcc").exe
+    with open(tmp_path / "lib.c", "w") as fh:
+        fh.write(lib)
+    asm = subprocess.run([exe, "-mcpu=cortex-m4", "-mthumb", "-O2", "-ffunction-sections", "-S", "lib.c", "-o", "-"],
+                         cwd=tmp_path, check=True, capture_output=True, text=True).stdout
+    os.unlink(tmp_path / "lib.c")
+    img = _link(tmp_path, {"main.c": ONE, "gen.s": asm, "other.c": "int f(int x) { return x * 9; }\n"})
+    _never_absent(img, ["other.c", "gen.s", "lib.c", None])
+
+
+def test_hand_written_assembly_does_not_block(tmp_path):
+    img = _link(tmp_path, {"main.c": ONE, "lib.c": "int e(int);\nint g(int x) { return e(x); }\nint dead(int x) { return x * 9; }\n",
+                           "v.S": '.syntax unified\n.thumb\n.section .text.e,"ax"\n.globl e\n.type e,%function\ne: bx lr\n'
+                                  ".size e,.-e\n"}, flags={"v.S": ["-g"]})
+    r = _one(img, "dead", "lib.c")
+    assert r["status"] == "absent", r
+
+
+def test_same_file_name_renamed_in_the_linked_one(tmp_path):
+    (tmp_path / "a").mkdir(), (tmp_path / "b").mkdir()
+    img = _link(tmp_path, {
+        "main.c": ONE, "a/util.c": "#define f a_f\nint f(int x) %s\nint g(int x) { return f(x); }\n" % BODY,
+        "b/util.c": "int f(int x) { return x * 5; }\nint k(int x) { return f(x); }\n"})
+    _never_absent(img, ["a/util.c", "util.c"])
+    assert _one(img, "f", "b/util.c")["status"] == "absent"
+
+
+def test_partly_debug_object_after_ld_r(tmp_path):
+    exe = toolchains.find("gcc").exe
+    img = _link(tmp_path, {"main.c": ONE, "lib.c": "static inline int f(int x) %s\nint g(int x) { return f(x); }\n" % BODY,
+                           "o.c": "int f(int x) { return x * 9; }\n"}, flags=NOG)
+    subprocess.run(["arm-none-eabi-ld", "-r", "-o", "both.o", "main.o", "lib.o"], cwd=tmp_path, check=True)
+    subprocess.run([exe, "-mcpu=cortex-m4", "-mthumb", "-nostdlib", "-T", LD, "-Wl,-Map=app.map", "-Wl,--gc-sections",
+                    "-o", "app.elf", "both.o", "o.o", "startup.o"], cwd=tmp_path, check=True)
+    _never_absent(img, ["o.c", "lib.c", None])
+
+
+def test_removed_functions_do_not_cover_code_at_address_0(tmp_path):
+    """DWARF of a discarded function says address 0. In an image linked at 0 that is not debug info for the code there."""
+    ld = open(LD).read()
+    img = _link(tmp_path, {
+        "main.c": ONE, "lib.c": "static inline int f(int x) %s\nint g(int x) { return f(x); }\n" % BODY,
+        "o.c": "int f(int x) { return x * 9; }\nint big(volatile int *x) { %s return 0; }\n" % ("*x += 77; x++; " * 400)}, flags=NOG)
+    import re
+    low = re.sub(r"0x0?8000000|0x0?0200000", "0x00000000", ld)
+    assert low != ld
+    (tmp_path / "low.ld").write_text(low)
+    subprocess.run([toolchains.find("gcc").exe, "-mcpu=cortex-m4", "-mthumb", "-nostdlib", "-T", "low.ld",
+                    "-Wl,-Map=app.map", "-Wl,--gc-sections", "-o", "app.elf", "lib.o", "main.o", "o.o", "startup.o"],
+                   cwd=tmp_path, check=True)
+    _never_absent(img, ["o.c", None])
+
+
+def test_cpp_mangled_name_inlined_elsewhere(tmp_path):
+    h = "struct S { int f(int x) %s };\n" % BODY
+    img = _link(tmp_path, {
+        "main.cpp": 'volatile int out; int g(int); extern "C" int main(void) { out = g(3); return out; }\n',
+        "s.h": h, "lib.cpp": '#include "s.h"\nint g(int x) { S s; return s.f(x); }\n',
+        "o.cpp": '#include "s.h"\nint (S::*volatile pf)(int) = &S::f; int unused(int x) { S s; return (s.*pf)(x); }\n'})
+    assert _one(img, "_ZN1S1fEi")["status"] == "present"
+    _never_absent(img, ["o.cpp", "lib.cpp", "s.h", None], "_ZN1S1fEi")
+    _never_absent(img, ["o.cpp", "lib.cpp", None], "S::f")
+
+
+def test_every_truncation_of_the_map(tmp_path):
+    """Cut the map after each line: code that is in the image is never absent, with and without -g for its object."""
+    for sub, flags in (("g", None), ("nog", NOG)):
+        d = tmp_path / sub
+        d.mkdir()
+        img = _link(d, {"main.c": ONE, "lib.c": "static inline int f(int x) %s\nint g(int x) { return f(x); }\n" % BODY,
+                        "o.c": "int f(int x) { return x * 9; }\n"}, flags=flags)
+        lines = open(img[2]).read().split("\n")
+        cut = os.path.join(img[0], "cut.map")
+        for n in range(1, len(lines), 1 if sub == "nog" else 7):
+            with open(cut, "w") as fh:
+                fh.write("\n".join(lines[:n]))
+            try:
+                rs = presence.analyze(img[1], [("f", "lib.c"), ("f", None), ("g", "lib.c")], cut)
+            except presence.PresenceError:
+                continue
+            assert all(r["status"] != "absent" for r in rs), n
+
+
+def test_random_damage_never_absent_and_never_a_crash(tmp_path):
+    import random
+    from memviz_mcu.elfread import Binary
+    img = _link(tmp_path, {"main.c": ONE, "lib.c": "static inline int f(int x) %s\nint g(int x) { return f(x); }\n" % BODY,
+                           "o.c": "int f(int x) { return x * 9; }\n"})
+    data = open(img[1], "rb").read()
+    secs = [s for s in Binary(img[1]).sections if s.size and s.name.startswith((".debug", ".symtab", ".strtab"))]
+    rnd = random.Random(24)
+    bad = str(tmp_path / "bad.elf")
+    for n in range(150):
+        b, s = bytearray(data), rnd.choice(secs)
+        at = rnd.randrange(s.size)
+        size = min(s.size - at, rnd.choice((1, 4, 64, s.size)))
+        b[s.offset + at:s.offset + at + size] = bytes(size) if n % 3 == 0 else bytes(rnd.randrange(256) for _ in range(size))
+        with open(bad, "wb") as fh:
+            fh.write(b)
+        try:
+            rs = presence.analyze(bad, [("f", "lib.c"), ("f", None), ("g", "lib.c")], img[2])
+        except presence.PresenceError as e:
+            assert "cannot analyse" not in str(e)           # an exception that nobody expected
+            continue
+        assert all(r["status"] != "absent" for r in rs), (n, s.name)
+
+
+def test_inlined_only_into_a_removed_function(tmp_path):
+    """DWARF keeps the entries of functions that --gc-sections removed: an inlined copy there is not in the image."""
+    img = _link(tmp_path, {"main.c": ONE, "lib.c": "static inline int f(int x) %s\nint g(int x) { return x * 3; }\n"
+                                                   "int unused(int x) { return f(x); }\n" % BODY})
+    r = _one(img, "f", "lib.c")
+    assert r["status"] == "inconclusive", r
+
+
+def test_unknown_layout_of_paths_is_not_confirmed(tmp_path):
+    """No debug info and an object name that does not tell the file: f is there, but whose f is it?"""
+    img = _link(tmp_path, {"main.c": ONE, "lib.c": F + "int g(int x) { return x; }\n" + "int (*volatile p)() = (int (*)())f;\n"
+                                                   "int k(void) { return p(0, 0); }\n"},
+                common=("-O1", "-g0", "-fno-inline"), obj=lambda f: "o%d.o" % len(f))
+    r = _one(img, "g", "lib.c")
+    assert (r["status"], r["reason"]) == ("inconclusive", "file_unconfirmed")
+    assert _one(img, "g")["status"] == "present"

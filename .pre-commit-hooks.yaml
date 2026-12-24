@@ -8,7 +8,7 @@
   always_run: true
 - id: memviz-tz
   name: memviz TrustZone-M lint
-  description: Static boundary lint of a linked secure image (set args, e.g. [--elf, build/secure.elf])
+  description: "Experimental: gate failed, see limits. Static boundary lint of a linked secure image (set args, e.g. [--elf, build/secure.elf])"
   entry: memviz tz
   language: python
   pass_filenames: false

@@ -173,3 +173,80 @@ def test_not_armv8m_is_rejected(tmp_path, capsys):
     assert "not an Armv8-M image" in capsys.readouterr().err
     (tmp_path / "x.elf").write_bytes(b"not an elf")
     assert main(["tz", "--elf", str(tmp_path / "x.elf")]) == 1
+
+
+# ---------------------------------------------------------------- pointer parameters: "ok" needs complete type information
+
+E = "__attribute__((cmse_nonsecure_entry)) "
+NEST = "struct s0 { const int *p; };\n" + "".join("struct s%d { struct s%d v[1]; };\n" % (i, i - 1) for i in range(1, 9))
+PARAMS = {
+    # name: (source, flags for the file, expected TZ-P1 state, text in the evidence)
+    "g1": (E + "int e(const int *p) { return *p; }", ["-g1"], "not_checked", "reduced"),
+    "g1_no_switches": (E + "int e(const int *p) { return *p; }", ["-g1", "-gno-record-gcc-switches"], "not_checked", "reduced"),
+    "nested_deep": (NEST + E + "int e(struct s8 v) { return *v.v[0].v[0].v[0].v[0].v[0].v[0].v[0].v[0].p; }", [], "review", ""),
+    "array_member": ("struct s { int n; const int *p[2]; };\n" + E + "int e(struct s v) { return *v.p[v.n]; }", [], "review", ""),
+    "no_prototype": (E + "int e() { return 1; }", [], "not_checked", "prototype"),
+    "kr": (E + "int e(p) const int *p; { return *p; }", ["-std=gnu89"], "review", ""),
+    "opaque_enum_int": ("enum k { A, B };\ntypedef unsigned long u;\n" + E + "int e(enum k a, u b) { return a + (int)b; }", [], "ok", ""),
+    "void": (E + "int e(void) { return 1; }", [], "ok", "e(void)"),
+    "unused_pointer": (E + "int e(int a, int *unused) { return a; }", [], "review", "unused"),
+}
+
+
+def _entry(d, src, flags, extra=None):
+    gcc = [toolchains.find("gcc").exe, "-mcpu=cortex-m33", "-mthumb", "-mcmse", "-O2", "-ffreestanding"]
+    (d / "e.c").write_text(src + "\n")
+    (d / "main.c").write_text("int main(void) { return 0; }\n")
+    (d / "app.ld").write_text(tzbuild.LD.format(pre="", post="", nsc_len=96))
+    objs = []
+    for name, fl in (("main.c", []), *((extra or {}).items()), ("e.c", flags)):
+        subprocess.run([*gcc, "-g", *fl, "-w", "-c", name, "-o", name[:-2] + ".o"], cwd=d, check=True)
+        objs.append(name[:-2] + ".o")
+    subprocess.run([*gcc, "-nostartfiles", "-nostdlib", "-T", "app.ld", "-o", "app.elf", *objs], cwd=d, check=True, capture_output=True)
+    return str(d / "app.elf")
+
+
+REGIONS = ["nsc=0x10010000+32", "ns=0x20000000+64K"]
+
+
+@pytest.mark.parametrize("name", sorted(PARAMS))
+def test_pointer_parameters(name, tmp_path):
+    src, flags, want, text = PARAMS[name]
+    res, st, ev = run(_entry(tmp_path, src, flags), regions=REGIONS)
+    assert st["TZ-P1"] == want and text in ev["TZ-P1"], ev["TZ-P1"]
+    assert (res["verdict"] == "no_findings") == (want == "ok"), res
+
+
+def test_static_function_with_the_same_name(tmp_path):
+    """The parameters come from the function at the entry address, not from the first one with that name."""
+    (tmp_path / "a.c").write_text("static __attribute__((noinline, used)) int e(void) { return 5; }\nint a(void) { return e(); }\n")
+    _, st, ev = run(_entry(tmp_path, E + "int e(const int *p) { return *p; }", [], {"a.c": []}), regions=REGIONS)
+    assert st["TZ-P1"] == "review" and "const int * p" in ev["TZ-P1"]
+
+
+def test_sau_table_in_a_g1_file(tmp_path):
+    """The table is there, but -g1 does not describe it: the region checks must not say ok."""
+    (tmp_path / "sau.c").write_text("struct r { unsigned RBAR, RLAR; };\n__attribute__((used)) const struct r sau[1] = "
+                                    "{{ 0x10000000, 0x1000ffe1 }};\nint tab(int i) { return sau[i].RBAR; }\n")
+    elf = _entry(tmp_path, E + "int e(int a) { return a; }", [], {"sau.c": []})
+    assert run(elf, regions=REGIONS)[1]["TZ-R2"] == "fail"
+    res, st, ev = run(_entry(tmp_path, E + "int e(int a) { return a; }", [], {"sau.c": ["-g1"]}), regions=REGIONS)
+    assert res["verdict"] == "incomplete" and st["TZ-R1"] == "not_checked" and "reduced" in ev["TZ-R1"]
+
+
+def test_hand_written_gateway_is_a_stray_one(tmp_path):
+    src = E + "int e(int a) { return a; }\n__asm__(\".section .gnu.sgstubs.h,\\\"ax\\\",%progbits\\n.balign 8\\n.global h\\n" \
+              ".type h,%function\\n.thumb_func\\nh: sg\\n bx lr\\n.size h,6\\n.text\\n\");"
+    res, st, _ = run(_entry(tmp_path, src, []), regions=["nsc=0x10010000+96", REGIONS[1]])
+    assert st["TZ-V1"] == st["TZ-V2"] == "review" and res["verdict"] in ("review", "fail")
+
+
+@pytest.mark.parametrize("section", [".debug_line", ".debug_str", ".debug_info", ".debug_abbrev"])
+def test_damaged_debug_info_is_incomplete(section, tmp_path):
+    elf = _entry(tmp_path, E + "int e(int a) { return a; }", [])
+    assert run(elf, regions=REGIONS)[0]["verdict"] == "no_findings"
+    s = tz.Image(elf).b.by_name[section]
+    raw = bytearray(open(elf, "rb").read())
+    raw[s.offset:s.offset + s.size] = bytes((i * 167 + 13) & 255 for i in range(s.size))
+    (tmp_path / "bad.elf").write_bytes(raw)
+    assert run(str(tmp_path / "bad.elf"), regions=REGIONS)[0]["verdict"] == "incomplete"

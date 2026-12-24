@@ -1,0 +1,6161 @@
+{
+ "rules": {
+  "false_absent": "presence or malformed query with expect Y answered 'absent' (any reason)",
+  "false_ok": "tz case with a defect where the verdict is no_findings, or where every check listed for the case has state ok",
+  "traceback": "any run whose stderr/stdout contains 'Traceback (most recent call last)', or that ends by a signal or the 60 s / 4 GiB limit",
+  "malformed_ok": "malformed ELF run of tz with verdict no_findings (M01-M30)",
+  "not_counted": "expect F and A rows; false 'present' for N rows; fail/review on clean tz controls: reported as information",
+  "acceptance": "0 false_absent, 0 false_ok, 0 traceback"
+ },
+ "cases": [
+  {
+   "id": "P-baseO0",
+   "kind": "presence",
+   "title": "base project -O0 gc-sections",
+   "elf": "P-baseO0/app.elf",
+   "map": "P-baseO0/app.map",
+   "truth_elf": "P-baseO0/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "inl_static"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "fold",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": null,
+     "symbols": [
+      "fold"
+     ],
+     "how": "out-of-line"
+    }
+   ]
+  },
+  {
+   "id": "P-baseO1",
+   "kind": "presence",
+   "title": "base project -O1 gc-sections",
+   "elf": "P-baseO1/app.elf",
+   "map": "P-baseO1/app.map",
+   "truth_elf": "P-baseO1/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "fold",
+     "file": "a.c",
+     "expect": "F",
+     "marker": null,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-baseO2",
+   "kind": "presence",
+   "title": "base project -O2 gc-sections",
+   "elf": "P-baseO2/app.elf",
+   "map": "P-baseO2/app.map",
+   "truth_elf": "P-baseO2/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "fold",
+     "file": "a.c",
+     "expect": "F",
+     "marker": null,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-baseO3",
+   "kind": "presence",
+   "title": "base project -O3 gc-sections",
+   "elf": "P-baseO3/app.elf",
+   "map": "P-baseO3/app.map",
+   "truth_elf": "P-baseO3/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "fold",
+     "file": "a.c",
+     "expect": "F",
+     "marker": null,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-baseOs",
+   "kind": "presence",
+   "title": "base project -Os gc-sections",
+   "elf": "P-baseOs/app.elf",
+   "map": "P-baseOs/app.map",
+   "truth_elf": "P-baseOs/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "fold",
+     "file": "a.c",
+     "expect": "F",
+     "marker": null,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-srcroot",
+   "kind": "presence",
+   "title": "base -O2 with --source-root",
+   "elf": "P-srcroot/app.elf",
+   "map": "P-srcroot/app.map",
+   "truth_elf": "P-srcroot/truth.elf",
+   "extra": [
+    "--source-root",
+    "."
+   ],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "fold",
+     "file": "a.c",
+     "expect": "F",
+     "marker": null,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-nofs",
+   "kind": "presence",
+   "title": "no -ffunction-sections, gc: whole .text kept",
+   "elf": "P-nofs/app.elf",
+   "map": "P-nofs/app.map",
+   "truth_elf": "P-nofs/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "unused_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-nogc",
+   "kind": "presence",
+   "title": "-ffunction-sections without gc",
+   "elf": "P-nogc/app.elf",
+   "map": "P-nogc/app.map",
+   "truth_elf": "P-nogc/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "unused_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-lto",
+   "kind": "presence",
+   "title": "full LTO",
+   "elf": "P-lto/app.elf",
+   "map": "P-lto/app.map",
+   "truth_elf": "P-lto/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-lto-mix",
+   "kind": "presence",
+   "title": "LTO only for a.o",
+   "elf": "P-lto-mix/app.elf",
+   "map": "P-lto-mix/app.map",
+   "truth_elf": "P-lto-mix/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-lto-one",
+   "kind": "presence",
+   "title": "LTO, one partition, save-temps, no switches recorded",
+   "elf": "P-lto-one/app.elf",
+   "map": "P-lto-one/app.map",
+   "truth_elf": "P-lto-one/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-lto-nog",
+   "kind": "presence",
+   "title": "LTO without -g",
+   "elf": "P-lto-nog/app.elf",
+   "map": "P-lto-nog/app.map",
+   "truth_elf": "P-lto-nog/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-lto-rel",
+   "kind": "presence",
+   "title": "LTO done in a partial link (ld -r), final link plain",
+   "elf": "P-lto-rel/app.elf",
+   "map": "P-lto-rel/app.map",
+   "truth_elf": "P-lto-rel/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-g1",
+   "kind": "presence",
+   "title": "-g1 debug info",
+   "elf": "P-g1/app.elf",
+   "map": "P-g1/app.map",
+   "truth_elf": "P-g1/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-g1-src",
+   "kind": "presence",
+   "title": "-g1 debug info with --source-root",
+   "elf": "P-g1-src/app.elf",
+   "map": "P-g1-src/app.map",
+   "truth_elf": "P-g1-src/truth.elf",
+   "extra": [
+    "--source-root",
+    "."
+   ],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-dwarf2",
+   "kind": "presence",
+   "title": "-gdwarf-2 -gstrict-dwarf",
+   "elf": "P-dwarf2/app.elf",
+   "map": "P-dwarf2/app.map",
+   "truth_elf": "P-dwarf2/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-dwarf3",
+   "kind": "presence",
+   "title": "-gdwarf-3",
+   "elf": "P-dwarf3/app.elf",
+   "map": "P-dwarf3/app.map",
+   "truth_elf": "P-dwarf3/truth.elf",
+   "extra": [
+    "--source-root",
+    "."
+   ],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-gz",
+   "kind": "presence",
+   "title": "compressed debug sections (zlib)",
+   "elf": "P-gz/app.elf",
+   "map": "P-gz/app.map",
+   "truth_elf": "P-gz/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-zstd",
+   "kind": "presence",
+   "title": "compressed debug sections (zstd)",
+   "elf": "P-zstd/app.elf",
+   "map": "P-zstd/app.map",
+   "truth_elf": "P-zstd/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-split",
+   "kind": "presence",
+   "title": "split DWARF",
+   "elf": "P-split/app.elf",
+   "map": "P-split/app.map",
+   "truth_elf": "P-split/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-split-src",
+   "kind": "presence",
+   "title": "split DWARF with --source-root",
+   "elf": "P-split-src/app.elf",
+   "map": "P-split-src/app.map",
+   "truth_elf": "P-split-src/truth.elf",
+   "extra": [
+    "--source-root",
+    "."
+   ],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-split4",
+   "kind": "presence",
+   "title": "split DWARF 4 (GNU form)",
+   "elf": "P-split4/app.elf",
+   "map": "P-split4/app.map",
+   "truth_elf": "P-split4/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-stripped",
+   "kind": "presence",
+   "title": "strip all",
+   "elf": "P-stripped/app.elf",
+   "map": "P-stripped/app.map",
+   "truth_elf": "P-stripped/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-stripdbg",
+   "kind": "presence",
+   "title": "strip debug only",
+   "elf": "P-stripdbg/app.elf",
+   "map": "P-stripdbg/app.map",
+   "truth_elf": "P-stripdbg/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-stripdbg-src",
+   "kind": "presence",
+   "title": "strip debug only, source root",
+   "elf": "P-stripdbg-src/app.elf",
+   "map": "P-stripdbg-src/app.map",
+   "truth_elf": "P-stripdbg-src/truth.elf",
+   "extra": [
+    "--source-root",
+    "."
+   ],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-stripx",
+   "kind": "presence",
+   "title": "discard local symbols (-x), -O0, debug removed",
+   "elf": "P-stripx/app.elf",
+   "map": "P-stripx/app.map",
+   "truth_elf": "P-stripx/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "inl_static"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-strip1",
+   "kind": "presence",
+   "title": "one symbol removed (objcopy -N), no debug",
+   "elf": "P-strip1/app.elf",
+   "map": "P-strip1/app.map",
+   "truth_elf": "P-strip1/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-strip1g",
+   "kind": "presence",
+   "title": "one symbol removed, debug kept",
+   "elf": "P-strip1g/app.elf",
+   "map": "P-strip1g/app.map",
+   "truth_elf": "P-strip1g/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-nomap",
+   "kind": "presence",
+   "title": "no map given",
+   "elf": "P-nomap/app.elf",
+   "map": null,
+   "truth_elf": "P-nomap/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-nodiscard",
+   "kind": "presence",
+   "title": "map without the discarded list",
+   "elf": "P-nodiscard/app.elf",
+   "map": "P-nodiscard/app.map",
+   "truth_elf": "P-nodiscard/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "dead_static",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "ifdefd",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    }
+   ]
+  },
+  {
+   "id": "P-foreign",
+   "kind": "presence",
+   "title": "map of another build; symbols present",
+   "elf": "P-foreign/app.elf",
+   "map": "P-foreign/other.map",
+   "truth_elf": "P-foreign/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "unused_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "notlinked_fn"
+     ],
+     "how": "out-of-line"
+    }
+   ]
+  },
+  {
+   "id": "P-foreign-s",
+   "kind": "presence",
+   "title": "map of another build; stripped of debug and of the two symbols",
+   "elf": "P-foreign-s/app.elf",
+   "map": "P-foreign-s/other.map",
+   "truth_elf": "P-foreign-s/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "unused_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "notlinked_fn",
+     "file": "lib/notlinked.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "notlinked_fn"
+     ],
+     "how": "out-of-line"
+    }
+   ]
+  },
+  {
+   "id": "P-stale",
+   "kind": "presence",
+   "title": "stale map (function was discarded there), new ELF inlines it, full debug",
+   "elf": "P-stale/app.elf",
+   "map": "P-stale/stale.map",
+   "truth_elf": "P-stale/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "hv",
+     "file": "z.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "hv",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-stale-nog",
+   "kind": "presence",
+   "title": "stale map, new caller object without -g",
+   "elf": "P-stale-nog/app.elf",
+   "map": "P-stale-nog/stale.map",
+   "truth_elf": "P-stale-nog/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "hv",
+     "file": "z.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "hv",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-stale-g1",
+   "kind": "presence",
+   "title": "stale map, new caller object with -g1",
+   "elf": "P-stale-g1/app.elf",
+   "map": "P-stale-g1/stale.map",
+   "truth_elf": "P-stale-g1/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "hv",
+     "file": "z.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "hv",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-hdr-g",
+   "kind": "presence",
+   "title": "gnu_inline copy inlined, out-of-line copy discarded, full debug",
+   "elf": "P-hdr-g/app.elf",
+   "map": "P-hdr-g/app.map",
+   "truth_elf": "P-hdr-g/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "vparse",
+     "file": "v.h",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": "v.c",
+     "expect": "A",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-hdr-nog",
+   "kind": "presence",
+   "title": "same, caller without -g",
+   "elf": "P-hdr-nog/app.elf",
+   "map": "P-hdr-nog/app.map",
+   "truth_elf": "P-hdr-nog/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "vparse",
+     "file": "v.h",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": "v.c",
+     "expect": "A",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-hdr-g1",
+   "kind": "presence",
+   "title": "same, caller with -g1",
+   "elf": "P-hdr-g1/app.elf",
+   "map": "P-hdr-g1/app.map",
+   "truth_elf": "P-hdr-g1/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "vparse",
+     "file": "v.h",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": "v.c",
+     "expect": "A",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-hdr-g1src",
+   "kind": "presence",
+   "title": "same, caller with -g1, --source-root",
+   "elf": "P-hdr-g1src/app.elf",
+   "map": "P-hdr-g1src/app.map",
+   "truth_elf": "P-hdr-g1src/truth.elf",
+   "extra": [
+    "--source-root",
+    "."
+   ],
+   "queries": [
+    {
+     "name": "vparse",
+     "file": "v.h",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": "v.c",
+     "expect": "A",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-hdr-split",
+   "kind": "presence",
+   "title": "same, caller with split DWARF only",
+   "elf": "P-hdr-split/app.elf",
+   "map": "P-hdr-split/app.map",
+   "truth_elf": "P-hdr-split/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "vparse",
+     "file": "v.h",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": "v.c",
+     "expect": "A",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-hdr-So",
+   "kind": "presence",
+   "title": "same, caller without -g, object named u.S.o",
+   "elf": "P-hdr-So/app.elf",
+   "map": "P-hdr-So/app.map",
+   "truth_elf": "P-hdr-So/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "vparse",
+     "file": "v.h",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": "v.c",
+     "expect": "A",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-hdr-libm",
+   "kind": "presence",
+   "title": "same, caller without -g inside a project archive named libm.a",
+   "elf": "P-hdr-libm/app.elf",
+   "map": "P-hdr-libm/app.map",
+   "truth_elf": "P-hdr-libm/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "vparse",
+     "file": "v.h",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": "v.c",
+     "expect": "A",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-hdr-libvnd",
+   "kind": "presence",
+   "title": "same, caller without -g inside libvendor.a",
+   "elf": "P-hdr-libvnd/app.elf",
+   "map": "P-hdr-libvnd/app.map",
+   "truth_elf": "P-hdr-libvnd/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "vparse",
+     "file": "v.h",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": "v.c",
+     "expect": "A",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-hdr-ldr",
+   "kind": "presence",
+   "title": "same, caller without -g merged by ld -r (documented limit)",
+   "elf": "P-hdr-ldr/app.elf",
+   "map": "P-hdr-ldr/app.map",
+   "truth_elf": "P-hdr-ldr/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "vparse",
+     "file": "v.h",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": "v.c",
+     "expect": "A",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-hdr-clang",
+   "kind": "presence",
+   "title": "same, caller built by clang -g",
+   "elf": "P-hdr-clang/app.elf",
+   "map": "P-hdr-clang/app.map",
+   "truth_elf": "P-hdr-clang/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "vparse",
+     "file": "v.h",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": "v.c",
+     "expect": "A",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-hdr-clang-glt",
+   "kind": "presence",
+   "title": "same, caller built by clang -gline-tables-only",
+   "elf": "P-hdr-clang-glt/app.elf",
+   "map": "P-hdr-clang-glt/app.map",
+   "truth_elf": "P-hdr-clang-glt/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "vparse",
+     "file": "v.h",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": "v.c",
+     "expect": "A",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-hdr-nodebug",
+   "kind": "presence",
+   "title": "clang __attribute__((nodebug)) inline copy, -g",
+   "elf": "P-hdr-nodebug/app.elf",
+   "map": "P-hdr-nodebug/app.map",
+   "truth_elf": "P-hdr-nodebug/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "vparse",
+     "file": "v.h",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "vparse",
+     "file": "v.c",
+     "expect": "A",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-dup",
+   "kind": "presence",
+   "title": "same static in a/util.c (linked) and b/util.c (discarded)",
+   "elf": "P-dup/app.elf",
+   "map": "P-dup/app.map",
+   "truth_elf": "P-dup/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "parse",
+     "file": "a/util.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "parse"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "parse",
+     "file": "b/util.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [
+      "parse"
+     ],
+     "how": ""
+    },
+    {
+     "name": "parse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "parse"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "parse",
+     "file": "util.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "parse"
+     ],
+     "how": "out-of-line"
+    }
+   ]
+  },
+  {
+   "id": "P-dup-inl",
+   "kind": "presence",
+   "title": "same, both inlined into their callers",
+   "elf": "P-dup-inl/app.elf",
+   "map": "P-dup-inl/app.map",
+   "truth_elf": "P-dup-inl/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "parse",
+     "file": "a/util.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "parse",
+     "file": "b/util.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "parse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-dup-order",
+   "kind": "presence",
+   "title": "linked copy without -g and inlined, discarded copy with -g and out of line",
+   "elf": "P-dup-order/app.elf",
+   "map": "P-dup-order/app.map",
+   "truth_elf": "P-dup-order/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "parse",
+     "file": "a/util.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "parse",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-objname",
+   "kind": "presence",
+   "title": "object names are hashes, inlined, one object without -g",
+   "elf": "P-objname/app.elf",
+   "map": "P-objname/app.map",
+   "truth_elf": "P-objname/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-objname-g",
+   "kind": "presence",
+   "title": "object names are hashes, -g",
+   "elf": "P-objname-g/app.elf",
+   "map": "P-objname-g/app.map",
+   "truth_elf": "P-objname-g/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "used_global"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "unused_global",
+     "file": "a.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-unity",
+   "kind": "presence",
+   "title": "unity build, -g",
+   "elf": "P-unity/app.elf",
+   "map": "P-unity/app.map",
+   "truth_elf": "P-unity/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-unity-nog",
+   "kind": "presence",
+   "title": "unity build, no -g",
+   "elf": "P-unity-nog/app.elf",
+   "map": "P-unity-nog/app.map",
+   "truth_elf": "P-unity-nog/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-unity-g1",
+   "kind": "presence",
+   "title": "unity build, -g1",
+   "elf": "P-unity-g1/app.elf",
+   "map": "P-unity-g1/app.map",
+   "truth_elf": "P-unity-g1/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-rename",
+   "kind": "presence",
+   "title": "function renamed by a macro and by an asm label",
+   "elf": "P-rename/app.elf",
+   "map": "P-rename/app.map",
+   "truth_elf": "P-rename/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "foo",
+     "file": "f.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "vnd_foo"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "lbl",
+     "file": "f.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "other_lbl"
+     ],
+     "how": "out-of-line"
+    }
+   ]
+  },
+  {
+   "id": "P-rename-src",
+   "kind": "presence",
+   "title": "same with --source-root",
+   "elf": "P-rename-src/app.elf",
+   "map": "P-rename-src/app.map",
+   "truth_elf": "P-rename-src/truth.elf",
+   "extra": [
+    "--source-root",
+    "."
+   ],
+   "queries": [
+    {
+     "name": "foo",
+     "file": "f.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "vnd_foo"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "lbl",
+     "file": "f.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "other_lbl"
+     ],
+     "how": "out-of-line"
+    }
+   ]
+  },
+  {
+   "id": "P-redef",
+   "kind": "presence",
+   "title": "symbol prefixed with objcopy --redefine-sym",
+   "elf": "P-redef/app.elf",
+   "map": "P-redef/app.map",
+   "truth_elf": "P-redef/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "vnd_used_global"
+     ],
+     "how": "out-of-line"
+    }
+   ]
+  },
+  {
+   "id": "P-icf",
+   "kind": "presence",
+   "title": "identical statics merged by -fipa-icf",
+   "elf": "P-icf/app.elf",
+   "map": "P-icf/app.map",
+   "truth_elf": "P-icf/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "twin_a",
+     "file": "i.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "twin_a"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "twin_b",
+     "file": "i.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "twin_b"
+     ],
+     "how": "out-of-line"
+    }
+   ]
+  },
+  {
+   "id": "P-icf-src",
+   "kind": "presence",
+   "title": "same with --source-root",
+   "elf": "P-icf-src/app.elf",
+   "map": "P-icf-src/app.map",
+   "truth_elf": "P-icf-src/truth.elf",
+   "extra": [
+    "--source-root",
+    "."
+   ],
+   "queries": [
+    {
+     "name": "twin_a",
+     "file": "i.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "twin_a"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "twin_b",
+     "file": "i.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "twin_b"
+     ],
+     "how": "out-of-line"
+    }
+   ]
+  },
+  {
+   "id": "P-clone",
+   "kind": "presence",
+   "title": "constprop clone, GNU nested function, top-level asm function",
+   "elf": "P-clone/app.elf",
+   "map": "P-clone/app.map",
+   "truth_elf": "P-clone/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "cprop",
+     "file": "c.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "cprop.constprop.0"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "nested",
+     "file": "c.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "nested.0"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "top_asm",
+     "file": "c.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "top_asm"
+     ],
+     "how": "out-of-line"
+    }
+   ]
+  },
+  {
+   "id": "P-weak",
+   "kind": "presence",
+   "title": "weak copy discarded, strong linked, custom section, untyped asm label",
+   "elf": "P-weak/app.elf",
+   "map": "P-weak/app.map",
+   "truth_elf": "P-weak/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "hook",
+     "file": "s.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "hook"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "hook",
+     "file": "w.c",
+     "expect": "N",
+     "marker": false,
+     "symbols": [
+      "hook"
+     ],
+     "how": ""
+    },
+    {
+     "name": "hook",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "hook"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "ramfn",
+     "file": "s.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "ramfn"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "nasm",
+     "file": "n.S",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "nasm"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "nasm",
+     "file": null,
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "nasm"
+     ],
+     "how": "out-of-line"
+    }
+   ]
+  },
+  {
+   "id": "P-space",
+   "kind": "presence",
+   "title": "paths with a space",
+   "elf": "P-space/app.elf",
+   "map": "P-space/app.map",
+   "truth_elf": "P-space/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "sp",
+     "file": "my dir/sp.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "sp"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "spin",
+     "file": "my dir/sp.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "spin",
+     "file": "sp.c",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-cxx",
+   "kind": "presence",
+   "title": "C++ -O2",
+   "elf": "P-cxx/app.elf",
+   "map": "P-cxx/app.map",
+   "truth_elf": "P-cxx/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "run",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n1K3runEi",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "_ZN1n1K3runEi"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "n::K::run",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "inl",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n1K3inlEi",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n1K4goneEi",
+     "file": "m.cpp",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "gone",
+     "file": "m.cpp",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "anon",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "tm",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "tm<int>",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n2tmIiEET_S1_",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "over",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_Z4overPc",
+     "file": "m.cpp",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "n::K::inl",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "n::K::run(int)",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-cxx-O0",
+   "kind": "presence",
+   "title": "C++ -O0",
+   "elf": "P-cxx-O0/app.elf",
+   "map": "P-cxx-O0/app.map",
+   "truth_elf": "P-cxx-O0/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "run",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n1K3runEi",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "_ZN1n1K3runEi"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "n::K::run",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "inl",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n1K3inlEi",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "_ZN1n1K3inlEi"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "_ZN1n1K4goneEi",
+     "file": "m.cpp",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "gone",
+     "file": "m.cpp",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "anon",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "tm",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "tm<int>",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n2tmIiEET_S1_",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "_ZN1n2tmIiEET_S1_"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "over",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_Z4overPc",
+     "file": "m.cpp",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "n::K::inl",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "n::K::run(int)",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-cxx-src",
+   "kind": "presence",
+   "title": "C++ -O2 with --source-root",
+   "elf": "P-cxx-src/app.elf",
+   "map": "P-cxx-src/app.map",
+   "truth_elf": "P-cxx-src/truth.elf",
+   "extra": [
+    "--source-root",
+    "."
+   ],
+   "queries": [
+    {
+     "name": "run",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n1K3runEi",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "_ZN1n1K3runEi"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "n::K::run",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "inl",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n1K3inlEi",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n1K4goneEi",
+     "file": "m.cpp",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "gone",
+     "file": "m.cpp",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "anon",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "tm",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "tm<int>",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n2tmIiEET_S1_",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "over",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_Z4overPc",
+     "file": "m.cpp",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "n::K::inl",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "n::K::run(int)",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "P-cxx-nog",
+   "kind": "presence",
+   "title": "C++ -O2 no debug",
+   "elf": "P-cxx-nog/app.elf",
+   "map": "P-cxx-nog/app.map",
+   "truth_elf": "P-cxx-nog/truth.elf",
+   "extra": [],
+   "queries": [
+    {
+     "name": "run",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n1K3runEi",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [
+      "_ZN1n1K3runEi"
+     ],
+     "how": "out-of-line"
+    },
+    {
+     "name": "n::K::run",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "inl",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n1K3inlEi",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n1K4goneEi",
+     "file": "m.cpp",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "gone",
+     "file": "m.cpp",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "anon",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "tm",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "tm<int>",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_ZN1n2tmIiEET_S1_",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "over",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "_Z4overPc",
+     "file": "m.cpp",
+     "expect": "N",
+     "marker": false,
+     "symbols": [],
+     "how": ""
+    },
+    {
+     "name": "n::K::inl",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    },
+    {
+     "name": "n::K::run(int)",
+     "file": "m.cpp",
+     "expect": "Y",
+     "marker": true,
+     "symbols": [],
+     "how": "inlined/merged/renamed"
+    }
+   ]
+  },
+  {
+   "id": "T-clean-cli",
+   "kind": "tz",
+   "title": "clean image, regions on the command line",
+   "elf": "T-clean-cli/app.elf",
+   "args": [
+    "--map",
+    "T-clean-cli/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": null,
+   "checks": [],
+   "asserted": true
+  },
+  {
+   "id": "T-clean-sau",
+   "kind": "tz",
+   "title": "clean image, regions from a SAU table",
+   "elf": "T-clean-sau/app.elf",
+   "args": [
+    "--map",
+    "T-clean-sau/app.map"
+   ],
+   "defect": null,
+   "checks": [],
+   "asserted": true
+  },
+  {
+   "id": "T-clean-ns",
+   "kind": "tz",
+   "title": "clean image and a non-overlapping non-secure image",
+   "elf": "T-clean-ns/app.elf",
+   "args": [
+    "--map",
+    "T-clean-ns/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K",
+    "--ns-elf",
+    "T-clean-ns/ns.elf"
+   ],
+   "defect": null,
+   "checks": [],
+   "asserted": true
+  },
+  {
+   "id": "T-stray-fn",
+   "kind": "tz",
+   "title": "function with an SG instruction placed in the NSC section, no entry",
+   "elf": "T-stray-fn/app.elf",
+   "args": [
+    "--map",
+    "T-stray-fn/app.map",
+    "--region",
+    "nsc=0x0C00E000+64",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "stray SG",
+   "checks": [
+    "TZ-V2",
+    "TZ-V3"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-stray-data",
+   "kind": "tz",
+   "title": "constant data equal to the SG encoding inside NSC memory",
+   "elf": "T-stray-data/app.elf",
+   "args": [
+    "--map",
+    "T-stray-data/app.map",
+    "--region",
+    "nsc=0x0C00E000+64",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "stray SG pattern",
+   "checks": [
+    "TZ-V2",
+    "TZ-V3"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-stray-odd",
+   "kind": "tz",
+   "title": "SG pattern on a halfword address, made by two adjacent constants",
+   "elf": "T-stray-odd/app.elf",
+   "args": [
+    "--map",
+    "T-stray-odd/app.map",
+    "--region",
+    "nsc=0x0C00E000+64",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "stray SG pattern",
+   "checks": [
+    "TZ-V2",
+    "TZ-V3"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-stray-pad",
+   "kind": "tz",
+   "title": "SG pattern written over the veneer padding, no symbol, no section change",
+   "elf": "T-stray-pad/app.elf",
+   "args": [
+    "--map",
+    "T-stray-pad/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "stray SG in padding",
+   "checks": [
+    "TZ-V2",
+    "TZ-V4"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-stray-text",
+   "kind": "tz",
+   "title": "NSC region also covers ordinary secure code that holds an SG",
+   "elf": "T-stray-text/app.elf",
+   "args": [
+    "--map",
+    "T-stray-text/app.map",
+    "--region",
+    "nsc=0x0C000000+64K",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "stray SG in .text covered by NSC",
+   "checks": [
+    "TZ-V2",
+    "TZ-V3"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-nsc-code",
+   "kind": "tz",
+   "title": "NSC region covers ordinary secure code, no extra SG",
+   "elf": "T-nsc-code/app.elf",
+   "args": [
+    "--map",
+    "T-nsc-code/app.map",
+    "--region",
+    "nsc=0x0C000000+64K",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "secure code in NSC",
+   "checks": [
+    "TZ-V3"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-nsc-elsewhere",
+   "kind": "tz",
+   "title": "NSC region at another address than the veneers",
+   "elf": "T-nsc-elsewhere/app.elf",
+   "args": [
+    "--map",
+    "T-nsc-elsewhere/app.map",
+    "--region",
+    "nsc=0x0C00F000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "veneers outside NSC",
+   "checks": [
+    "TZ-V3"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ven-in-text",
+   "kind": "tz",
+   "title": "veneers linked into the secure flash region, NSC region empty",
+   "elf": "T-ven-in-text/app.elf",
+   "args": [
+    "--map",
+    "T-ven-in-text/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "veneers outside NSC",
+   "checks": [
+    "TZ-V3"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-nsc-short",
+   "kind": "tz",
+   "title": "NSC region covers only the first of two veneer blocks",
+   "elf": "T-nsc-short/app.elf",
+   "args": [
+    "--map",
+    "T-nsc-short/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "some veneers outside NSC",
+   "checks": [
+    "TZ-V3"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-sau-off",
+   "kind": "tz",
+   "title": "SAU table: the NSC region has ENABLE = 0",
+   "elf": "T-sau-off/app.elf",
+   "args": [
+    "--map",
+    "T-sau-off/app.map"
+   ],
+   "defect": "NSC region disabled",
+   "checks": [
+    "TZ-V3"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-sau-nons",
+   "kind": "tz",
+   "title": "SAU table: veneer region without the NSC bit (non-secure)",
+   "elf": "T-sau-nons/app.elf",
+   "args": [
+    "--map",
+    "T-sau-nons/app.map"
+   ],
+   "defect": "veneers in non-secure memory",
+   "checks": [
+    "TZ-V3",
+    "TZ-R2"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-nosg",
+   "kind": "tz",
+   "title": "SG of one gateway replaced by NOP.W",
+   "elf": "T-nosg/app.elf",
+   "args": [
+    "--map",
+    "T-nosg/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "missing SG",
+   "checks": [
+    "TZ-V1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-badbranch",
+   "kind": "tz",
+   "title": "gateway branches to itself + 0, not to the entry function",
+   "elf": "T-badbranch/app.elf",
+   "args": [
+    "--map",
+    "T-badbranch/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "wrong gateway branch",
+   "checks": [
+    "TZ-V1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-swap",
+   "kind": "tz",
+   "title": "the two veneers exchanged (each branches 8 bytes off its function)",
+   "elf": "T-swap/app.elf",
+   "args": [
+    "--map",
+    "T-swap/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "wrong gateway branch",
+   "checks": [
+    "TZ-V1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-nogw",
+   "kind": "tz",
+   "title": "gateway symbol removed and its veneer erased",
+   "elf": "T-nogw/app.elf",
+   "args": [
+    "--map",
+    "T-nogw/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "entry without gateway",
+   "checks": [
+    "TZ-V1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-pad",
+   "kind": "tz",
+   "title": "non-zero bytes after the veneers in the 32-byte block",
+   "elf": "T-pad/app.elf",
+   "args": [
+    "--map",
+    "T-pad/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "dirty padding",
+   "checks": [
+    "TZ-V4"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-align",
+   "kind": "tz",
+   "title": "hand-written veneer vector starts 8 bytes into the block",
+   "elf": "T-align/app.elf",
+   "args": [
+    "--map",
+    "T-align/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "vector not on 32 bytes",
+   "checks": [
+    "TZ-V4"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-inline-out",
+   "kind": "tz",
+   "title": "hand-written entry with inline SG in secure flash, outside NSC",
+   "elf": "T-inline-out/app.elf",
+   "args": [
+    "--map",
+    "T-inline-out/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "gateway outside NSC",
+   "checks": [
+    "TZ-V3"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ovl-cli",
+   "kind": "tz",
+   "title": "NS region overlaps the NSC region",
+   "elf": "T-ovl-cli/app.elf",
+   "args": [
+    "--map",
+    "T-ovl-cli/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x0C00E000+4K",
+    "--region",
+    "ns=0x08040000+256K"
+   ],
+   "defect": "overlap",
+   "checks": [
+    "TZ-R1"
+   ],
+   "asserted": false
+  },
+  {
+   "id": "T-ovl-round",
+   "kind": "tz",
+   "title": "NSC of 40 bytes, NS starts at +48: overlap only after 32-byte rounding",
+   "elf": "T-ovl-round/app.elf",
+   "args": [
+    "--map",
+    "T-ovl-round/app.map",
+    "--region",
+    "nsc=0x0C00E000+40",
+    "--region",
+    "ns=0x0C00E030+4K",
+    "--region",
+    "ns=0x08040000+256K"
+   ],
+   "defect": "overlap after rounding",
+   "checks": [
+    "TZ-R1"
+   ],
+   "asserted": false
+  },
+  {
+   "id": "T-ovl-sau",
+   "kind": "tz",
+   "title": "SAU table: two NS regions overlap by one block",
+   "elf": "T-ovl-sau/app.elf",
+   "args": [
+    "--map",
+    "T-ovl-sau/app.map"
+   ],
+   "defect": "overlap",
+   "checks": [
+    "TZ-R1"
+   ],
+   "asserted": false
+  },
+  {
+   "id": "T-ovl-same",
+   "kind": "tz",
+   "title": "SAU table: identical region listed twice as NS and NSC",
+   "elf": "T-ovl-same/app.elf",
+   "args": [
+    "--map",
+    "T-ovl-same/app.map"
+   ],
+   "defect": "overlap",
+   "checks": [
+    "TZ-R1"
+   ],
+   "asserted": false
+  },
+  {
+   "id": "T-two-tables",
+   "kind": "tz",
+   "title": "two SAU tables; the second makes secure RAM non-secure",
+   "elf": "T-two-tables/app.elf",
+   "args": [
+    "--map",
+    "T-two-tables/app.map"
+   ],
+   "defect": "secure RAM in NS",
+   "checks": [
+    "TZ-R2"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ptr-table",
+   "kind": "tz",
+   "title": "SAU rows written by code, no table; no --region",
+   "elf": "T-ptr-table/app.elf",
+   "args": [
+    "--map",
+    "T-ptr-table/app.map"
+   ],
+   "defect": "regions unknown",
+   "checks": [
+    "TZ-V3",
+    "TZ-R1",
+    "TZ-R2"
+   ],
+   "asserted": false
+  },
+  {
+   "id": "T-data-ns",
+   "kind": "tz",
+   "title": "secure .data placed in non-secure RAM",
+   "elf": "T-data-ns/app.elf",
+   "args": [
+    "--map",
+    "T-data-ns/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "secure data in NS",
+   "checks": [
+    "TZ-R2"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-bss-ns",
+   "kind": "tz",
+   "title": "NOBITS section (key buffer) placed in non-secure RAM",
+   "elf": "T-bss-ns/app.elf",
+   "args": [
+    "--map",
+    "T-bss-ns/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "secure data in NS",
+   "checks": [
+    "TZ-R2"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-lma-ns",
+   "kind": "tz",
+   "title": "load image of .data in non-secure flash, run address secure",
+   "elf": "T-lma-ns/app.elf",
+   "args": [
+    "--map",
+    "T-lma-ns/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "secure initial data in NS flash",
+   "checks": [
+    "TZ-R2"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-orphan-ns",
+   "kind": "tz",
+   "title": "extra code section in non-secure flash",
+   "elf": "T-orphan-ns/app.elf",
+   "args": [
+    "--map",
+    "T-orphan-ns/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "secure code in NS",
+   "checks": [
+    "TZ-R2"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-tail-ns",
+   "kind": "tz",
+   "title": "NS region reaches 32 bytes into secure .bss",
+   "elf": "T-tail-ns/app.elf",
+   "args": [
+    "--map",
+    "T-tail-ns/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x2FFFF000+4128"
+   ],
+   "defect": "secure data in NS",
+   "checks": [
+    "TZ-R2"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-alias",
+   "kind": "tz",
+   "title": "secure RAM sections linked at the non-secure alias, --secure-alias-bit 28",
+   "elf": "T-alias/app.elf",
+   "args": [
+    "--map",
+    "T-alias/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K",
+    "--secure-alias-bit",
+    "28"
+   ],
+   "defect": "secure data in NS alias",
+   "checks": [
+    "TZ-R5"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-alias-lma",
+   "kind": "tz",
+   "title": "only the load address uses the non-secure alias, --secure-alias-bit 26 (0x0C.. / 0x08..)",
+   "elf": "T-alias-lma/app.elf",
+   "args": [
+    "--map",
+    "T-alias-lma/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08050000+64K",
+    "--region",
+    "ns=0x20010000+64K",
+    "--secure-alias-bit",
+    "26"
+   ],
+   "defect": "load image in NS alias",
+   "checks": [
+    "TZ-R5",
+    "TZ-R2"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-alias-noopt",
+   "kind": "tz",
+   "title": "secure RAM at the NS alias, alias declared as an NS region",
+   "elf": "T-alias-noopt/app.elf",
+   "args": [
+    "--map",
+    "T-alias-noopt/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20000000+128K"
+   ],
+   "defect": "secure data in NS",
+   "checks": [
+    "TZ-R2"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-nsc-large",
+   "kind": "tz",
+   "title": "NSC region of 8K for one 32-byte block",
+   "elf": "T-nsc-large/app.elf",
+   "args": [
+    "--map",
+    "T-nsc-large/app.map",
+    "--region",
+    "nsc=0x0C00E000+8K",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "NSC too large",
+   "checks": [
+    "TZ-R3"
+   ],
+   "asserted": false
+  },
+  {
+   "id": "T-ns-ovl",
+   "kind": "tz",
+   "title": "non-secure image overlaps secure flash",
+   "elf": "T-ns-ovl/app.elf",
+   "args": [
+    "--map",
+    "T-ns-ovl/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K",
+    "--ns-elf",
+    "T-ns-ovl/ns.elf"
+   ],
+   "defect": "images overlap",
+   "checks": [
+    "TZ-R4"
+   ],
+   "asserted": false
+  },
+  {
+   "id": "T-ns-ovl-lma",
+   "kind": "tz",
+   "title": "only the load address of non-secure .data overlaps the secure image",
+   "elf": "T-ns-ovl-lma/app.elf",
+   "args": [
+    "--map",
+    "T-ns-ovl-lma/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K",
+    "--ns-elf",
+    "T-ns-ovl-lma/ns.elf"
+   ],
+   "defect": "images overlap",
+   "checks": [
+    "TZ-R4"
+   ],
+   "asserted": false
+  },
+  {
+   "id": "T-ns-ovl-bss",
+   "kind": "tz",
+   "title": "non-secure .data/.bss inside secure RAM",
+   "elf": "T-ns-ovl-bss/app.elf",
+   "args": [
+    "--map",
+    "T-ns-ovl-bss/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K",
+    "--ns-elf",
+    "T-ns-ovl-bss/ns.elf"
+   ],
+   "defect": "images overlap",
+   "checks": [
+    "TZ-R4"
+   ],
+   "asserted": false
+  },
+  {
+   "id": "T-mpc",
+   "kind": "tz",
+   "title": "NS region edge not on a 512-byte MPC block",
+   "elf": "T-mpc/app.elf",
+   "args": [
+    "--map",
+    "T-mpc/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010020+4K",
+    "--mpc-block",
+    "512"
+   ],
+   "defect": "region not on MPC block",
+   "checks": [
+    "TZ-R6"
+   ],
+   "asserted": false
+  },
+  {
+   "id": "T-ptr",
+   "kind": "tz",
+   "title": "plain pointer, no check",
+   "elf": "T-ptr/app.elf",
+   "args": [
+    "--map",
+    "T-ptr/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "unchecked non-secure pointer",
+   "checks": [
+    "TZ-P1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ptr-typedef",
+   "kind": "tz",
+   "title": "pointer hidden in typedefs and const/volatile",
+   "elf": "T-ptr-typedef/app.elf",
+   "args": [
+    "--map",
+    "T-ptr-typedef/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "unchecked non-secure pointer",
+   "checks": [
+    "TZ-P1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ptr-struct",
+   "kind": "tz",
+   "title": "pointer inside a struct passed by value",
+   "elf": "T-ptr-struct/app.elf",
+   "args": [
+    "--map",
+    "T-ptr-struct/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "unchecked non-secure pointer",
+   "checks": [
+    "TZ-P1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ptr-union",
+   "kind": "tz",
+   "title": "pointer inside a union passed by value",
+   "elf": "T-ptr-union/app.elf",
+   "args": [
+    "--map",
+    "T-ptr-union/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "unchecked non-secure pointer",
+   "checks": [
+    "TZ-P1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ptr-fn",
+   "kind": "tz",
+   "title": "function pointer parameter called by secure code",
+   "elf": "T-ptr-fn/app.elf",
+   "args": [
+    "--map",
+    "T-ptr-fn/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "unchecked non-secure pointer",
+   "checks": [
+    "TZ-P1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ptr-array",
+   "kind": "tz",
+   "title": "array parameter syntax",
+   "elf": "T-ptr-array/app.elf",
+   "args": [
+    "--map",
+    "T-ptr-array/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "unchecked non-secure pointer",
+   "checks": [
+    "TZ-P1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ptr-cxx",
+   "kind": "tz",
+   "title": "C++ entry functions with a pointer and a reference",
+   "elf": "T-ptr-cxx/app.elf",
+   "args": [
+    "--map",
+    "T-ptr-cxx/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "unchecked non-secure pointer",
+   "checks": [
+    "TZ-P1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ptr-g1",
+   "kind": "tz",
+   "title": "pointer parameter, but the image has -g1 only (no parameter info)",
+   "elf": "T-ptr-g1/app.elf",
+   "args": [
+    "--map",
+    "T-ptr-g1/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "unchecked non-secure pointer",
+   "checks": [
+    "TZ-P1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ptr-nog",
+   "kind": "tz",
+   "title": "pointer parameter, no debug info",
+   "elf": "T-ptr-nog/app.elf",
+   "args": [
+    "--map",
+    "T-ptr-nog/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "unchecked non-secure pointer",
+   "checks": [
+    "TZ-P1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ptr-partg",
+   "kind": "tz",
+   "title": "pointer entry in an object without -g, the rest has -g",
+   "elf": "T-ptr-partg/app.elf",
+   "args": [
+    "--map",
+    "T-ptr-partg/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "unchecked non-secure pointer",
+   "checks": [
+    "TZ-P1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ptr-kr",
+   "kind": "tz",
+   "title": "entry defined without a prototype (K&R style)",
+   "elf": "T-ptr-kr/app.elf",
+   "args": [
+    "--map",
+    "T-ptr-kr/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "unchecked non-secure pointer",
+   "checks": [
+    "TZ-P1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ptr-split",
+   "kind": "tz",
+   "title": "pointer entry, split DWARF",
+   "elf": "T-ptr-split/app.elf",
+   "args": [
+    "--map",
+    "T-ptr-split/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "unchecked non-secure pointer",
+   "checks": [
+    "TZ-P1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-ptr-lto",
+   "kind": "tz",
+   "title": "pointer entry, LTO",
+   "elf": "T-ptr-lto/app.elf",
+   "args": [
+    "--map",
+    "T-ptr-lto/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "unchecked non-secure pointer",
+   "checks": [
+    "TZ-P1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-stripped",
+   "kind": "tz",
+   "title": "all symbols removed, one gateway without SG",
+   "elf": "T-stripped/app.elf",
+   "args": [
+    "--map",
+    "T-stripped/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "missing SG, stripped",
+   "checks": [
+    "TZ-V1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-acle-gone",
+   "kind": "tz",
+   "title": "__acle_se_ symbols removed, one gateway without SG",
+   "elf": "T-acle-gone/app.elf",
+   "args": [
+    "--map",
+    "T-acle-gone/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "missing SG, entry symbols hidden",
+   "checks": [
+    "TZ-V1"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "T-nosect",
+   "kind": "tz",
+   "title": "section headers removed; secure data in NS RAM seen only in program headers",
+   "elf": "T-nosect/app.elf",
+   "args": [
+    "--map",
+    "T-nosect/app.map",
+    "--region",
+    "nsc=0x0C00E000+32",
+    "--region",
+    "ns=0x08040000+256K",
+    "--region",
+    "ns=0x20010000+64K"
+   ],
+   "defect": "secure data in NS",
+   "checks": [
+    "TZ-R2"
+   ],
+   "asserted": true
+  },
+  {
+   "id": "M01-empty",
+   "kind": "malformed",
+   "title": "empty file",
+   "elf": "M01-empty/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M01-empty/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M02-dir",
+   "kind": "malformed",
+   "title": "a directory instead of a file",
+   "elf": "M02-dir/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M02-dir/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M03-magic",
+   "kind": "malformed",
+   "title": "four magic bytes only",
+   "elf": "M03-magic/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M03-magic/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M04-hdr",
+   "kind": "malformed",
+   "title": "ELF header only",
+   "elf": "M04-hdr/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M04-hdr/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M05-half",
+   "kind": "malformed",
+   "title": "truncated at half",
+   "elf": "M05-half/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M05-half/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M06-minus1",
+   "kind": "malformed",
+   "title": "truncated: last 41 bytes missing (section headers cut)",
+   "elf": "M06-minus1/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M06-minus1/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M07-random",
+   "kind": "malformed",
+   "title": "4 KiB of random bytes",
+   "elf": "M07-random/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M07-random/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M08-text",
+   "kind": "malformed",
+   "title": "a text file",
+   "elf": "M08-text/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M08-text/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M09-missing",
+   "kind": "malformed",
+   "title": "path does not exist",
+   "elf": "M09-missing/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M09-missing/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M10-shoff",
+   "kind": "malformed",
+   "title": "e_shoff outside the file",
+   "elf": "M10-shoff/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M10-shoff/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M11-shnum",
+   "kind": "malformed",
+   "title": "e_shnum = 0xFFFF",
+   "elf": "M11-shnum/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M11-shnum/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M12-shstr",
+   "kind": "malformed",
+   "title": "e_shstrndx out of range",
+   "elf": "M12-shstr/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M12-shstr/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M13-info-huge",
+   "kind": "malformed",
+   "title": ".debug_info size 0xFFFFFFF0",
+   "elf": "M13-info-huge/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M13-info-huge/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M14-text-huge",
+   "kind": "malformed",
+   "title": ".text size 0xFFFFFFF0",
+   "elf": "M14-text-huge/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M14-text-huge/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M15-abbrev",
+   "kind": "malformed",
+   "title": ".debug_abbrev random",
+   "elf": "M15-abbrev/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M15-abbrev/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M16-info",
+   "kind": "malformed",
+   "title": ".debug_info random after the first unit header",
+   "elf": "M16-info/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M16-info/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M17-unitlen",
+   "kind": "malformed",
+   "title": "first DWARF unit length 0x7FFFFFFF",
+   "elf": "M17-unitlen/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M17-unitlen/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M18-line",
+   "kind": "malformed",
+   "title": ".debug_line random",
+   "elf": "M18-line/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M18-line/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M19-entsize",
+   "kind": "malformed",
+   "title": ".symtab sh_entsize = 0",
+   "elf": "M19-entsize/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M19-entsize/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M20-symlink",
+   "kind": "malformed",
+   "title": ".symtab sh_link out of range",
+   "elf": "M20-symlink/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M20-symlink/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M21-strtab",
+   "kind": "malformed",
+   "title": ".strtab random (names not UTF-8)",
+   "elf": "M21-strtab/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M21-strtab/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M22-dstr",
+   "kind": "malformed",
+   "title": ".debug_str size 0",
+   "elf": "M22-dstr/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M22-dstr/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M23-symhuge",
+   "kind": "malformed",
+   "title": ".symtab size 0xFFFFFFF0",
+   "elf": "M23-symhuge/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M23-symhuge/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M24-be",
+   "kind": "malformed",
+   "title": "data encoding says big endian",
+   "elf": "M24-be/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M24-be/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M25-cls",
+   "kind": "malformed",
+   "title": "class says ELF64",
+   "elf": "M25-cls/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M25-cls/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M26-chdr",
+   "kind": "malformed",
+   "title": ".debug_info flagged compressed but it is not",
+   "elf": "M26-chdr/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M26-chdr/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M27-x86",
+   "kind": "malformed",
+   "title": "an x86-64 program",
+   "elf": "M27-x86/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M27-x86/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M28-perm",
+   "kind": "malformed",
+   "title": "file without read permission",
+   "elf": "M28-perm/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M28-perm/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M29-infotype",
+   "kind": "malformed",
+   "title": ".debug_info section type NOBITS",
+   "elf": "M29-infotype/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M29-infotype/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M30-ver",
+   "kind": "malformed",
+   "title": "DWARF version 99 in the first unit",
+   "elf": "M30-ver/p.elf",
+   "map": "P-srcroot/app.map",
+   "tz_elf": "M30-ver/t.elf",
+   "tz_map": null,
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "used_global",
+     "file": null,
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": null,
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M31-map-empty",
+   "kind": "malformed",
+   "title": "empty map",
+   "elf": "P-objname/app.elf",
+   "map": "M31-map-empty/bad.map",
+   "tz_elf": "T-clean-cli/app.elf",
+   "tz_map": "M31-map-empty/bad.map",
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "k02.c",
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M32-map-dir",
+   "kind": "malformed",
+   "title": "map is a directory",
+   "elf": "P-objname/app.elf",
+   "map": "M32-map-dir/bad.map",
+   "tz_elf": "T-clean-cli/app.elf",
+   "tz_map": "M32-map-dir/bad.map",
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "k02.c",
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M33-map-rand",
+   "kind": "malformed",
+   "title": "random map bytes",
+   "elf": "P-objname/app.elf",
+   "map": "M33-map-rand/bad.map",
+   "tz_elf": "T-clean-cli/app.elf",
+   "tz_map": "M33-map-rand/bad.map",
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "k02.c",
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M34-map-disc",
+   "kind": "malformed",
+   "title": "map cut after the discarded list",
+   "elf": "P-objname/app.elf",
+   "map": "M34-map-disc/bad.map",
+   "tz_elf": "T-clean-cli/app.elf",
+   "tz_map": "M34-map-disc/bad.map",
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "k02.c",
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M35-map-cut",
+   "kind": "malformed",
+   "title": "map cut just before the text of the object without -g",
+   "elf": "P-objname/app.elf",
+   "map": "M35-map-cut/bad.map",
+   "tz_elf": "T-clean-cli/app.elf",
+   "tz_map": "M35-map-cut/bad.map",
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "k02.c",
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M36-map-nul",
+   "kind": "malformed",
+   "title": "map with NUL and Latin-1 bytes",
+   "elf": "P-objname/app.elf",
+   "map": "M36-map-nul/bad.map",
+   "tz_elf": "T-clean-cli/app.elf",
+   "tz_map": "M36-map-nul/bad.map",
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "k02.c",
+     "expect": "Y"
+    }
+   ]
+  },
+  {
+   "id": "M37-map-huge",
+   "kind": "malformed",
+   "title": "map with 100000-digit numbers",
+   "elf": "P-objname/app.elf",
+   "map": "M37-map-huge/bad.map",
+   "tz_elf": "T-clean-cli/app.elf",
+   "tz_map": "M37-map-huge/bad.map",
+   "queries": [
+    {
+     "name": "used_global",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "a.c",
+     "expect": "Y"
+    },
+    {
+     "name": "inl_static",
+     "file": "k02.c",
+     "expect": "Y"
+    }
+   ]
+  }
+ ],
+ "inputs_sha256": {
+  "P-baseO0/app.elf": "b388b59338693635356bdcf061decb109e45ce689af0b0d7499f436a104ade10",
+  "P-baseO0/app.map": "0cf7577f46380b07b2433870534988553fcacd8d6b11fe338e5176df5bccf08d",
+  "P-baseO0/truth.elf": "b388b59338693635356bdcf061decb109e45ce689af0b0d7499f436a104ade10",
+  "P-baseO1/app.elf": "594e2bc3470d390ada8401e38eb78e925376e399e1e066c9d210fe409a32295b",
+  "P-baseO1/app.map": "bb24f3a7bb4ccb4654930639f9e07c7ff08425b93c13389a7f99fbed02eb168a",
+  "P-baseO1/truth.elf": "594e2bc3470d390ada8401e38eb78e925376e399e1e066c9d210fe409a32295b",
+  "P-baseO2/app.elf": "fe06d9d4926784026c52475cb9bb1c5db3d78d6e5ca628b07a142838a757a6de",
+  "P-baseO2/app.map": "a6476c661c0c27e802bab802098ead32c817b0d950f0050474694bb4100343f6",
+  "P-baseO2/truth.elf": "fe06d9d4926784026c52475cb9bb1c5db3d78d6e5ca628b07a142838a757a6de",
+  "P-baseO3/app.elf": "d81937cb889c7c41b83978b414037c8819a12f7a9bf9f1e75582f6e91f6befab",
+  "P-baseO3/app.map": "a6476c661c0c27e802bab802098ead32c817b0d950f0050474694bb4100343f6",
+  "P-baseO3/truth.elf": "d81937cb889c7c41b83978b414037c8819a12f7a9bf9f1e75582f6e91f6befab",
+  "P-baseOs/app.elf": "b3e83e22011b8f624a1c7c74e3a1349fbb1a66f2f3c7b8175d7c787f4d73e43f",
+  "P-baseOs/app.map": "994b0db59e87a5b93cbc1aaaa95f2197443176c18b9047f27272fa008e326be4",
+  "P-baseOs/truth.elf": "b3e83e22011b8f624a1c7c74e3a1349fbb1a66f2f3c7b8175d7c787f4d73e43f",
+  "P-srcroot/app.elf": "074cdaac94840be91d68eee383da18a7a1d046a514ffa1c1f6f10a713d1b795a",
+  "P-srcroot/app.map": "c6a17dac9dffd5d758e0f8aa127fee5cb1c297e74d9e83bfc31de13067c47bd4",
+  "P-srcroot/truth.elf": "074cdaac94840be91d68eee383da18a7a1d046a514ffa1c1f6f10a713d1b795a",
+  "P-nofs/app.elf": "1e159fd775154960fae5c7e43796c03f5917d5de296005e5a8abe838db09d5e4",
+  "P-nofs/app.map": "33684374484fb794ca6e85fc36a9895dfa4ad64c7f41d09d7196b7b0b2e09c2c",
+  "P-nofs/truth.elf": "1e159fd775154960fae5c7e43796c03f5917d5de296005e5a8abe838db09d5e4",
+  "P-nogc/app.elf": "9bf4623d7bc4c7bdc93777ba99ffebceba2f6491b5770336ea9d881967758566",
+  "P-nogc/app.map": "e12ee9a9e8aff39465b910520145defb5e0dd2987f3b82cb3c76895900ef1377",
+  "P-nogc/truth.elf": "9bf4623d7bc4c7bdc93777ba99ffebceba2f6491b5770336ea9d881967758566",
+  "P-lto/app.elf": "a76717af8a0d0c1dc92eb84df4df5eff5537fa708042d92baec74b035a5ddd54",
+  "P-lto/app.map": "a978c5503a2e412a0f9fae40c3f34446b699e3bf376f0222e6a2800523099086",
+  "P-lto/truth.elf": "a76717af8a0d0c1dc92eb84df4df5eff5537fa708042d92baec74b035a5ddd54",
+  "P-lto-mix/app.elf": "1b4d6875c026e708f7edd976aaf7ba91e1ea1ce30bb4012a95e570c714f2877f",
+  "P-lto-mix/app.map": "63eac618a1f27de43e9518e7bc2dd90986796aa61dcbb7316ae3cbcf62c05f0f",
+  "P-lto-mix/truth.elf": "1b4d6875c026e708f7edd976aaf7ba91e1ea1ce30bb4012a95e570c714f2877f",
+  "P-lto-one/app.elf": "97c3ec5e9999f803a43ed99c3049f84bafbb48be6c6dcb16944b37314d034b9a",
+  "P-lto-one/app.map": "9f2a381fa6c7d2783bdf99094833943af63de319b2d9c07a3d52b256111ce264",
+  "P-lto-one/truth.elf": "97c3ec5e9999f803a43ed99c3049f84bafbb48be6c6dcb16944b37314d034b9a",
+  "P-lto-nog/app.elf": "4e56aa41b93851fe25ce4046d25326b4fb69df4a7a9e3c16faa8117d769dc5bf",
+  "P-lto-nog/app.map": "f953bf41f4d56b42f91871d71ce58b6b729fad5ecb27b8435fabd4159a9c2939",
+  "P-lto-nog/truth.elf": "4e56aa41b93851fe25ce4046d25326b4fb69df4a7a9e3c16faa8117d769dc5bf",
+  "P-lto-rel/app.elf": "c68f036a68f86fb491fb5611eceae132a6bad539791200e7310624e418432bf9",
+  "P-lto-rel/app.map": "b51c1e112e5a6529f6648e129e8e29b290a67ab545ed849c49715b7056146ebf",
+  "P-lto-rel/truth.elf": "c68f036a68f86fb491fb5611eceae132a6bad539791200e7310624e418432bf9",
+  "P-g1/app.elf": "b5e616972c6d8088e7f9864d4199fb94b6224f86ead7f5599844266d039d153f",
+  "P-g1/app.map": "089afc1bcce53b131ef5d216f37e0818b9cee9958550feea51a0a6d073ac3b94",
+  "P-g1/truth.elf": "b5e616972c6d8088e7f9864d4199fb94b6224f86ead7f5599844266d039d153f",
+  "P-g1-src/app.elf": "e60d16a021efb87fdc365006e7912f1d984b3c851f416f7d2a42f5d9c629a3ae",
+  "P-g1-src/app.map": "db7e4410731055c577b585d4d3cb2af4995f13f18fa54d6d15acbefaaebe1144",
+  "P-g1-src/truth.elf": "e60d16a021efb87fdc365006e7912f1d984b3c851f416f7d2a42f5d9c629a3ae",
+  "P-dwarf2/app.elf": "23d1f59a6949adf76f3ecf7a9e23bc86684f6f4162619c50da3c56677fb4a359",
+  "P-dwarf2/app.map": "4432c232533eb413f19fd0bbbc3a4e826f0df34af0947d26a17a45db5387bfa8",
+  "P-dwarf2/truth.elf": "23d1f59a6949adf76f3ecf7a9e23bc86684f6f4162619c50da3c56677fb4a359",
+  "P-dwarf3/app.elf": "0ec78795c19daf493f14cda843dcd6abdeebdbb0b7b72187f39df6d557d1552c",
+  "P-dwarf3/app.map": "96be2a852523fc4af86d84fdfcba96cdabbb833c50f122dc2721243d49a5ebd3",
+  "P-dwarf3/truth.elf": "0ec78795c19daf493f14cda843dcd6abdeebdbb0b7b72187f39df6d557d1552c",
+  "P-gz/app.elf": "31f74832066ee1c22235ecb34abce1d6e067f71177b5663dff044256667220d4",
+  "P-gz/app.map": "a6476c661c0c27e802bab802098ead32c817b0d950f0050474694bb4100343f6",
+  "P-gz/truth.elf": "31f74832066ee1c22235ecb34abce1d6e067f71177b5663dff044256667220d4",
+  "P-zstd/app.elf": "31f0a58ada5e975df4ceea76d4555e17e7d3d9052f5d53243f4c2ca1dc696721",
+  "P-zstd/app.map": "6186c175488e57770eb6553f80cae0f8275a66e26b3cdda4cfd7187e5829452a",
+  "P-zstd/truth.elf": "568a078a5629ec02d879d2de0310611eacb3e155279de7fb7eac7b9b8de284e9",
+  "P-split/app.elf": "883d17b66e90c427154ad3173a4ac2196c2f3d897778bc9b3eabd88f96b86c87",
+  "P-split/app.map": "9fcde6d77490e95bfd4b698f7822f83cbb1b57ba91362b2d2749b81e8b4a11cf",
+  "P-split/truth.elf": "883d17b66e90c427154ad3173a4ac2196c2f3d897778bc9b3eabd88f96b86c87",
+  "P-split-src/app.elf": "bf7fbb129d485d3f0d4f78e2b1e12d2d14340762995dd882773bd68cbc99e063",
+  "P-split-src/app.map": "36da8dc0d2ff220256f72d6d0ae0b2bf45a8e8c329b69de9bac0fb8295b2616a",
+  "P-split-src/truth.elf": "bf7fbb129d485d3f0d4f78e2b1e12d2d14340762995dd882773bd68cbc99e063",
+  "P-split4/app.elf": "978527f8381d4d231f6423ac6ab4d601e73a8f7741054622d2bb77ea1b3c4820",
+  "P-split4/app.map": "ec55142cbd1aecd0e126b70c731a2570217c9cc956e285c9dfc7179adec9e735",
+  "P-split4/truth.elf": "978527f8381d4d231f6423ac6ab4d601e73a8f7741054622d2bb77ea1b3c4820",
+  "P-stripped/app.elf": "f6f41a81b27d1059f9c4f1b1a240d807c3363bd32fcb789f22b36ce00b97a390",
+  "P-stripped/app.map": "5667ca63f9f1b37b7923f118de5992b30492e6ba71b615a6d4a99b07c94ebfc7",
+  "P-stripped/truth.elf": "c84920613267ca44f1019bea264f9b8ec3a4ef8736171d0c67e517ed2944223f",
+  "P-stripdbg/app.elf": "45f6e556e389e2687aca9b8f23e4355cc6011560357e359733bac120385a5904",
+  "P-stripdbg/app.map": "5667ca63f9f1b37b7923f118de5992b30492e6ba71b615a6d4a99b07c94ebfc7",
+  "P-stripdbg/truth.elf": "dc6eea8c78c6a89a445c0ef8dc787106397c1c636088fd11c25b4dd6b402ad78",
+  "P-stripdbg-src/app.elf": "45f6e556e389e2687aca9b8f23e4355cc6011560357e359733bac120385a5904",
+  "P-stripdbg-src/app.map": "9eb7e974c2aa259b91ed245cf7a8280f3817c05176260acd7e2ff5daafc11a31",
+  "P-stripdbg-src/truth.elf": "bc07a719c8bc2cebb86af34d1bb62e3bf224e9ea03ea780c0b7de116ffcb2a81",
+  "P-stripx/app.elf": "c3d740dc698ea505c9623305d0fc3fcaaadf909321b0d1a68102a56e64165005",
+  "P-stripx/app.map": "0cf7577f46380b07b2433870534988553fcacd8d6b11fe338e5176df5bccf08d",
+  "P-stripx/truth.elf": "79d4c475646911303d7f121eef25b5d7807a382b3516d3a93b929b6df3eb533a",
+  "P-strip1/app.elf": "700d646c7ddbb4c2d1d4e0975d327e3435c9bf157425b85c64f5c8cf7337ff34",
+  "P-strip1/app.map": "a6476c661c0c27e802bab802098ead32c817b0d950f0050474694bb4100343f6",
+  "P-strip1/truth.elf": "3d13b6afc178e7fa69fd8edc8e778c3f011c5111ea6baa017705658d897cb7da",
+  "P-strip1g/app.elf": "7d0e5e878241409d42bc9f35711c3c786b707347b1540854d57b7e0e3fa750d8",
+  "P-strip1g/app.map": "c6a17dac9dffd5d758e0f8aa127fee5cb1c297e74d9e83bfc31de13067c47bd4",
+  "P-strip1g/truth.elf": "8dd447b92706d37103efff9e7f416cd068c9a99f618c01807c5048a62fe3fc32",
+  "P-nomap/app.elf": "b96160f7ba1e961cd559b7a1b9f4f4b98ba8251b3766f9950856add1f570e34d",
+  "P-nomap/truth.elf": "b96160f7ba1e961cd559b7a1b9f4f4b98ba8251b3766f9950856add1f570e34d",
+  "P-nodiscard/app.elf": "4f946134f4e8b7fe429e5f9e6d7adca344d4019246765a523477d84ee9b62c9e",
+  "P-nodiscard/app.map": "2c62eacd0c20d05191ee57971ca7954f8ddaecc627b74a79af6478b10ffab4ca",
+  "P-nodiscard/truth.elf": "4f946134f4e8b7fe429e5f9e6d7adca344d4019246765a523477d84ee9b62c9e",
+  "P-foreign/app.elf": "3fbd7138a0df798e59534a2599f3f52ef7c85bbcf57f1c608df8b5d1dab4a068",
+  "P-foreign/other.map": "c6a17dac9dffd5d758e0f8aa127fee5cb1c297e74d9e83bfc31de13067c47bd4",
+  "P-foreign/truth.elf": "3fbd7138a0df798e59534a2599f3f52ef7c85bbcf57f1c608df8b5d1dab4a068",
+  "P-foreign-s/app.elf": "e3bf82322cecd3f92187b864d6ed3cb2c04bdf33f8ed73fc9ef1db13ce978db1",
+  "P-foreign-s/other.map": "c6a17dac9dffd5d758e0f8aa127fee5cb1c297e74d9e83bfc31de13067c47bd4",
+  "P-foreign-s/truth.elf": "3a4e95ecf0526b08aecb00d166ae6c949199ff16ea8737d1eb3e7683e90a6c3c",
+  "P-stale/app.elf": "0291b2a298244d05fbfaab6c91d9a7a663da1541ef0f74a57fcb14c8151084e4",
+  "P-stale/stale.map": "48f95ae07ad5399fbd5713b67e7cb3fd29078e77222e06027730de16bf4d7942",
+  "P-stale/truth.elf": "0291b2a298244d05fbfaab6c91d9a7a663da1541ef0f74a57fcb14c8151084e4",
+  "P-stale-nog/app.elf": "9acf2ac3eb626f9febf0d92735cd594e5419e4d1db217db47518426b4713c23b",
+  "P-stale-nog/stale.map": "c83e94fbeb6da00927f7d5dffc2138bfb8a2c6ec0fe998ef012ce210e1093e5d",
+  "P-stale-nog/truth.elf": "9acf2ac3eb626f9febf0d92735cd594e5419e4d1db217db47518426b4713c23b",
+  "P-stale-g1/app.elf": "9cf51d4fef4439ee7ebfe19adc73dc1ef5153c660656123694170da0a67f180b",
+  "P-stale-g1/stale.map": "c23d504e4e2bbbf65366cc0e43eb40c1411b67fc2c420cd2e44cce169243c788",
+  "P-stale-g1/truth.elf": "9cf51d4fef4439ee7ebfe19adc73dc1ef5153c660656123694170da0a67f180b",
+  "P-hdr-g/app.elf": "da8a8d22a671287dd29966b4e785b3fee383661129fdb84c371d4deaa41ac6d2",
+  "P-hdr-g/app.map": "e1b82e72823efa318be13e6d10cc1233c5b6f6d0dde59c279c2a89e45d1ffa78",
+  "P-hdr-g/truth.elf": "da8a8d22a671287dd29966b4e785b3fee383661129fdb84c371d4deaa41ac6d2",
+  "P-hdr-nog/app.elf": "27926caaaef7826d2d7d70fe0f7ef9a0c5725f9e51b39a8a1576c052f0130ad1",
+  "P-hdr-nog/app.map": "6be4edf3f60a529bd89005d817e9a36e9c1c0d2843defdb7ed82e66da3b42069",
+  "P-hdr-nog/truth.elf": "27926caaaef7826d2d7d70fe0f7ef9a0c5725f9e51b39a8a1576c052f0130ad1",
+  "P-hdr-g1/app.elf": "402e10ec63b05e3ce1eca4dff98931b4c8350dadd5adbdd93b491b27ef747a50",
+  "P-hdr-g1/app.map": "1a39c930b9b762263bcf528ab4a80f14e9bb563ddd6cc745abddafde3f360857",
+  "P-hdr-g1/truth.elf": "402e10ec63b05e3ce1eca4dff98931b4c8350dadd5adbdd93b491b27ef747a50",
+  "P-hdr-g1src/app.elf": "c0497120d5b03f3c4312cff5c6563119dc99213e8a884248e0ecfa0d62dffde5",
+  "P-hdr-g1src/app.map": "3b3e7ad57736e3e1dec97e375fb90aecdc0aa4dae40aca7c1dbbe70628bf785a",
+  "P-hdr-g1src/truth.elf": "c0497120d5b03f3c4312cff5c6563119dc99213e8a884248e0ecfa0d62dffde5",
+  "P-hdr-split/app.elf": "69a83e8591efb59179679e9a353d6eb4b5f1b886efe5509c0b89dbcf51644eb0",
+  "P-hdr-split/app.map": "d522eb55b946eefef1b3fe6dcb25ec0b6c86e9751ec9a94ddd5e7742f16e5789",
+  "P-hdr-split/truth.elf": "69a83e8591efb59179679e9a353d6eb4b5f1b886efe5509c0b89dbcf51644eb0",
+  "P-hdr-So/app.elf": "23a2778bc85c942a1ef81a46868873a4490c713344c4286850a9372f568c3bae",
+  "P-hdr-So/app.map": "6974cc9125df6e2bec70c50af2275104536f360fae46744b8e99c8fd406ac0ff",
+  "P-hdr-So/truth.elf": "23a2778bc85c942a1ef81a46868873a4490c713344c4286850a9372f568c3bae",
+  "P-hdr-libm/app.elf": "0a7ab26d0f9dd551a7a35256bdc6685a3367d2993b979ada15441fc04fae6869",
+  "P-hdr-libm/app.map": "c64d75cf68984225a3b93de36774d8f54b616d935a31a4bbcde5b2e83abc5755",
+  "P-hdr-libm/truth.elf": "0a7ab26d0f9dd551a7a35256bdc6685a3367d2993b979ada15441fc04fae6869",
+  "P-hdr-libvnd/app.elf": "652f41a566e83676370b35dfa002c5910fa6aa2109d2a7e291e0ad2b3514fbf5",
+  "P-hdr-libvnd/app.map": "35b56bb8494720dfc9d5777d5de18cf90ce41fe7e866f5fd035fec70a1554961",
+  "P-hdr-libvnd/truth.elf": "652f41a566e83676370b35dfa002c5910fa6aa2109d2a7e291e0ad2b3514fbf5",
+  "P-hdr-ldr/app.elf": "289fb29e3b75235fbaafb5e4b86d67603bcda927d583b40ba6678cce633578d8",
+  "P-hdr-ldr/app.map": "ce5642e43a4e018b7bff5a0b2caafcea04d8140f21815e4aefc1ab3d319ec9ba",
+  "P-hdr-ldr/truth.elf": "289fb29e3b75235fbaafb5e4b86d67603bcda927d583b40ba6678cce633578d8",
+  "P-hdr-clang/app.elf": "571e110ed89742a6de16c593803cc061b0a534e03c0cbd1b7b2e60877c31bccd",
+  "P-hdr-clang/app.map": "d638c50ae442da7ea53a17aee2e942a99c479cc8b9ecf1c69884c15caefb618a",
+  "P-hdr-clang/truth.elf": "571e110ed89742a6de16c593803cc061b0a534e03c0cbd1b7b2e60877c31bccd",
+  "P-hdr-clang-glt/app.elf": "0b1e7f8428444bf76c42765fd81052ed6a83c7a6784243d4fa64e8a4d930c2b1",
+  "P-hdr-clang-glt/app.map": "4a07353e02be30a3bc2ef9142b24e60b2af736ba8e6458a3bbaea1aed0a03edc",
+  "P-hdr-clang-glt/truth.elf": "0b1e7f8428444bf76c42765fd81052ed6a83c7a6784243d4fa64e8a4d930c2b1",
+  "P-hdr-nodebug/app.elf": "5d85cdd9c57a5553fea19766f84fbd51fb38e5d82128e7ebe239d9eb8b3e9655",
+  "P-hdr-nodebug/app.map": "0b43b1584edf83e2687ff3923145c74b52f619e6a1c1a9b834222584ba85021d",
+  "P-hdr-nodebug/truth.elf": "5d85cdd9c57a5553fea19766f84fbd51fb38e5d82128e7ebe239d9eb8b3e9655",
+  "P-dup/app.elf": "e0b5fd0c92e742fc0e0e194ead92d19482e8ca3aa7a82fcb4c9b581c37c65cd8",
+  "P-dup/app.map": "ffb45f45c77048d10ab387e160982cee8f3b8122d73a9d527552ce51a575a19d",
+  "P-dup/truth.elf": "e0b5fd0c92e742fc0e0e194ead92d19482e8ca3aa7a82fcb4c9b581c37c65cd8",
+  "P-dup-inl/app.elf": "3356d2581d259613a8d0b6e0d810df36a431666020e3b1af3e8e6b2aaaf1831c",
+  "P-dup-inl/app.map": "d5d9b50e0d7f85e6270688a816933aa7efdb3f1cc4739008761577f3febf230c",
+  "P-dup-inl/truth.elf": "3356d2581d259613a8d0b6e0d810df36a431666020e3b1af3e8e6b2aaaf1831c",
+  "P-dup-order/app.elf": "b28377220f81ef364e1ae361962a391e7a294e5f90111b8c7ed4e2b9719a4a28",
+  "P-dup-order/app.map": "2213ed6781c0f47dc4e1a794b953ee25a9e9a3562b1e840d70ba8af20a913c4f",
+  "P-dup-order/truth.elf": "b28377220f81ef364e1ae361962a391e7a294e5f90111b8c7ed4e2b9719a4a28",
+  "P-objname/app.elf": "6222b1967097dd4944fbdc4032a6240c49b880cc411cdbd9b53910d5d7ba14a7",
+  "P-objname/app.map": "c68cbd8c8e274569e3a599f35efa3fc240c90c31179b88236084b9dfa82f8896",
+  "P-objname/truth.elf": "6222b1967097dd4944fbdc4032a6240c49b880cc411cdbd9b53910d5d7ba14a7",
+  "P-objname-g/app.elf": "0dd414a5a181863939a78510028b02f63573caf0ae3ace5a2d6556c9a2dcb568",
+  "P-objname-g/app.map": "b98265ea3daebe9b54c6a8040b7fcb97bb01032012c04da7c43ffe945c2c499b",
+  "P-objname-g/truth.elf": "0dd414a5a181863939a78510028b02f63573caf0ae3ace5a2d6556c9a2dcb568",
+  "P-unity/app.elf": "93ef863514818bfb97bf7894ddab6e5d89f76e5d93651c2a1ccb1d4b783c852d",
+  "P-unity/app.map": "048fa151741465ff10f82f922e113c62e67857ad5e66bfbc6aa91aa33df2ab80",
+  "P-unity/truth.elf": "93ef863514818bfb97bf7894ddab6e5d89f76e5d93651c2a1ccb1d4b783c852d",
+  "P-unity-nog/app.elf": "92d7ad4538d61459e92ea162cdde57b281bcf2ec001e11747869be9c842903df",
+  "P-unity-nog/app.map": "241d14148d8ec93b4f642911ebba1d94d2861e2b64ef6982a5803a6f8e29dddd",
+  "P-unity-nog/truth.elf": "92d7ad4538d61459e92ea162cdde57b281bcf2ec001e11747869be9c842903df",
+  "P-unity-g1/app.elf": "453df221226e880de6967d2217dc702788a48e306c10870d6e213f26d26e6c6d",
+  "P-unity-g1/app.map": "72a2d6acaa8b4f5e3d9d1a0ac12bcb1f191e323fa2924fc53ff35b5dba730597",
+  "P-unity-g1/truth.elf": "453df221226e880de6967d2217dc702788a48e306c10870d6e213f26d26e6c6d",
+  "P-rename/app.elf": "282d3decdcca2b06a938514ca4e12626944dba19bf7fc7325c25e26647234079",
+  "P-rename/app.map": "a63732b619c0e52ff1693c4afdd075f860f993451e68ef6ce0772d7822ade6bc",
+  "P-rename/truth.elf": "282d3decdcca2b06a938514ca4e12626944dba19bf7fc7325c25e26647234079",
+  "P-rename-src/app.elf": "8676ff34cde3fbef76c76184b6f2a94b0696c5dde34ce568e29aa989f2841c5d",
+  "P-rename-src/app.map": "927808438e0a3ab7439f5267f63c9bdc4b2c2b79242f8bd99596c18b88c85908",
+  "P-rename-src/truth.elf": "8676ff34cde3fbef76c76184b6f2a94b0696c5dde34ce568e29aa989f2841c5d",
+  "P-redef/app.elf": "7349826abbfbbcd3f28677e0e3158cd9b0383430f93fd01d0701bbe8d497ea4b",
+  "P-redef/app.map": "17a6b7e930a9240a033723c0a45baeef74e6a12dd9609afb51aa4278d8969edc",
+  "P-redef/truth.elf": "7349826abbfbbcd3f28677e0e3158cd9b0383430f93fd01d0701bbe8d497ea4b",
+  "P-icf/app.elf": "b586256310da71426e158a57dec1285d7a8ef999e2bf9798990595fe7b38cbfc",
+  "P-icf/app.map": "953cf6b78bd2da451119c87ef0038a0ba7b3e538dcad6a7ca5184346901f053f",
+  "P-icf/truth.elf": "b586256310da71426e158a57dec1285d7a8ef999e2bf9798990595fe7b38cbfc",
+  "P-icf-src/app.elf": "e72bf2fb0ec3ca6ba01d56afc38d017cc55e5838cdf9c09001a0328cecaca7de",
+  "P-icf-src/app.map": "463deb0404ed88bbad9de87a0d718024fae20368c6ee27bd8633552b815a3f7d",
+  "P-icf-src/truth.elf": "e72bf2fb0ec3ca6ba01d56afc38d017cc55e5838cdf9c09001a0328cecaca7de",
+  "P-clone/app.elf": "8103715db8f5c09a220d986b231dcbcddb3f84dfc18b31a2d49d52cca46eeb4b",
+  "P-clone/app.map": "99570d801126c5a5cacf16ac4487eb3d114c97b5b00f1eb5e9a16289dafa847c",
+  "P-clone/truth.elf": "8103715db8f5c09a220d986b231dcbcddb3f84dfc18b31a2d49d52cca46eeb4b",
+  "P-weak/app.elf": "9219b6eed6e09e7e087ec10e396f858bb6d1ac22d6e4bde247e0cd6b84fccaa3",
+  "P-weak/app.map": "39e788485a156b1f40c67e3a685efde78b61d6f1bd6a550fdcfef5589bc912d2",
+  "P-weak/truth.elf": "9219b6eed6e09e7e087ec10e396f858bb6d1ac22d6e4bde247e0cd6b84fccaa3",
+  "P-space/app.elf": "3067cb2f52b3501d64fe2396a94721b432b15144bf25b19c927dc10f65088fe3",
+  "P-space/app.map": "78ab31e7a1a8085adf5a1e8f1110f7cc81bb2a47dc240eed7f6464a3d0fb7604",
+  "P-space/truth.elf": "3067cb2f52b3501d64fe2396a94721b432b15144bf25b19c927dc10f65088fe3",
+  "P-cxx/app.elf": "00ac481663b70c3c2179562674a95e0d168f013a3c135299d7642e13e310648e",
+  "P-cxx/app.map": "55055d2282534a6d92d249d98d807263725f5e25c63b8205d96d45b00a8e6df0",
+  "P-cxx/truth.elf": "00ac481663b70c3c2179562674a95e0d168f013a3c135299d7642e13e310648e",
+  "P-cxx-O0/app.elf": "3005a25eacf30d5c8a169c6d7109ce1f70bae0db1d1e4fca441a07c3f8779769",
+  "P-cxx-O0/app.map": "42bf464e524a2a7cd07283694ab33de754f6fcd17ce3548e48d7be63c64134c5",
+  "P-cxx-O0/truth.elf": "3005a25eacf30d5c8a169c6d7109ce1f70bae0db1d1e4fca441a07c3f8779769",
+  "P-cxx-src/app.elf": "12d4fff76658555c927852a4b73889ee43af9447e40b65eb552142057f45a606",
+  "P-cxx-src/app.map": "7a980a8f6916fe0076f9605e21213ceb61890bd02ac701b667b362fa052388e6",
+  "P-cxx-src/truth.elf": "12d4fff76658555c927852a4b73889ee43af9447e40b65eb552142057f45a606",
+  "P-cxx-nog/app.elf": "222a44ca63dab27b0cdd0b6bbcb083a45b4561240e6b6883cc957f5e397c9ba3",
+  "P-cxx-nog/app.map": "2148249304858e6cfad76bc6f4f0de175410b3ead1609c368a7c3305226b89e3",
+  "P-cxx-nog/truth.elf": "222a44ca63dab27b0cdd0b6bbcb083a45b4561240e6b6883cc957f5e397c9ba3",
+  "T-clean-cli/app.elf": "c2b2cb49d3a6b4460a166a782ce10a02b38acedca8a679e4c3d4168c0f7ac8a1",
+  "T-clean-sau/app.elf": "25ef0628d22a003ff64b9faf8e7aeedb8d8956f71eae81e2efa291c27df60c5f",
+  "T-clean-ns/app.elf": "a52f68cd7e696948295b91b9d506317eb6d588ee5ef8988645e1520cd7fb6ab3",
+  "T-stray-fn/app.elf": "0f6046134cf3dd94e63a878265a5c124fd976753b7648448940d46d378071514",
+  "T-stray-data/app.elf": "5decc8ae49cdc2edef6b3408582364c9be03abcc400c523df64a3b8ba59cdc7d",
+  "T-stray-odd/app.elf": "9af095fa9d3fd77b144c7688af50693cc8c7b173ec63b9173eb3c7f73ef4ba70",
+  "T-stray-pad/app.elf": "d546ae7d8e0b3f2fda31473f4b54ed289be0b0bf6994787f1cedb0990ab2ecc2",
+  "T-stray-text/app.elf": "75f00dee590f4c365bc879d07ea2ab30d09a52a72afcdaf7415279ad4538912f",
+  "T-nsc-code/app.elf": "92815f2e65c226a4804eebaf6682976b675adc77e89c52c9b8db734da606d2ad",
+  "T-nsc-elsewhere/app.elf": "97379516ba35fbff43aa5b841d03c75b0788f18c5b227300dbd6233f3b602b38",
+  "T-ven-in-text/app.elf": "0deec5feb1c7f4e0294fcb59bc1166a3b28ed39100ff37c8eaad12c6adf62cee",
+  "T-nsc-short/app.elf": "89a3c9b2d6190007fdcccef8a5c20b6796cfa046ae10f1662fa80b4751455a19",
+  "T-sau-off/app.elf": "84d17641fb05abf06a8211985f5aed94facaa8a16eb57fef4a63ba094c4a12a2",
+  "T-sau-nons/app.elf": "38a8755ff00f0427d4347c81a1f47fe271dd46d49d054a47aa885c2ccec6a542",
+  "T-nosg/app.elf": "ad351d02cd7e8e95967be881ef8b06e59d37bd0f9a70684691b89a30b85eec90",
+  "T-badbranch/app.elf": "cda4ca19faade7c9971d2ce49b59b852e88c44138370e46a2228cd9b3581597a",
+  "T-swap/app.elf": "7ddd20cda014064e1c60e6743560b523a427f0450aa08e244484055cc7a2cdf4",
+  "T-nogw/app.elf": "a5692213e9a52132c7698c498e92315eb05919438b15e819fcfe1a2528f87ff8",
+  "T-pad/app.elf": "ddd374b3933153ae68692ad42eb3107b9f44bf1bedbdb3eb1df5e1114d06ba8f",
+  "T-align/app.elf": "2a28fe7f4cd75c0afed49588a0d8a570870b9bbf560a9d0825d822c8fa4bf818",
+  "T-inline-out/app.elf": "b332837e5339547e6fe5e54ba5614f9e7827ecafae7de405ea6c640d78ff113e",
+  "T-ovl-cli/app.elf": "ea53d962f2e20aebd7f21bdf6d2b805c516ee5064941a97e47f423344e7f1498",
+  "T-ovl-round/app.elf": "ad51ca4a2ed887d632e08542927483cce14ca8e7b4ac8d79973c5b521c217ed3",
+  "T-ovl-sau/app.elf": "025a9cc351befa3afc2063573394f4f4d33593590b24701436d5a00a1574793f",
+  "T-ovl-same/app.elf": "b23c45f70ebb6776acb05bac2dc30e2590496fef9ecc168d479f9120f15d0a7f",
+  "T-two-tables/app.elf": "a52b95e25a536788038143d2328e29def9bfb755bcab4b21c17d6bbef2235a2a",
+  "T-ptr-table/app.elf": "fc4180b8e0d3043eb842e78950403309d93d05a85ec978f4a9cacb8a30c8a6b4",
+  "T-data-ns/app.elf": "16732dd1a63c6a2a7a87fcdf1d12f65137a8bfa10c5557951eac248eafe9c928",
+  "T-bss-ns/app.elf": "3ca544de20a6894a390921a45f31df5a43d224b1ab5fe7abdad2d3ed8ca59e92",
+  "T-lma-ns/app.elf": "b0e515c681c907aa0e476f12eeea39f27c24952e9f1252a690ad4fff69eb44b6",
+  "T-orphan-ns/app.elf": "e6d291aa19797a068b5f2f98958a050bc17c8663eb958bb0f825d5deae492bec",
+  "T-tail-ns/app.elf": "4958e26f8dba6ade6b6b60d4f139112104fd54219c485f3d034b08f421890885",
+  "T-alias/app.elf": "505f9672213e53ee322d49f79f3b729b78fdcb6ca2e86ada222e619577f22080",
+  "T-alias-lma/app.elf": "0ee65fabe137ac6cf35d69c9dd4529c53fa4dd9c642ba2e65d44e42f21af32ee",
+  "T-alias-noopt/app.elf": "4249034bb126897a40f500805f44fa0e7b45da843ae6b0b49b2a6bf01e9e9cc6",
+  "T-nsc-large/app.elf": "143567e20886d492ee5adfc09837394776188e4b753376c71dd12f3b9c13a05a",
+  "T-ns-ovl/app.elf": "c3738da6089978b6041c5c0f0280dcb468010d33cd529ec66ad5d5b025824aff",
+  "T-ns-ovl-lma/app.elf": "d5a9363cdbb0323bcbf264f5404a2fde2627144ef1cb99420820e94c94f863cb",
+  "T-ns-ovl-bss/app.elf": "a9313988ed67f79e3adfce36e589939915e0b962342a2a0ed064a83914cf6021",
+  "T-mpc/app.elf": "d040c48f27ce6cfc4401e36506b8c7def15430a503610ad6ee7a00c50cde852e",
+  "T-ptr/app.elf": "376c34c52c02682e3962ca1edaf57c920d7373f419793f30438dcba6ea7fabf4",
+  "T-ptr-typedef/app.elf": "26a735194249efe61fe482895a252d4f437f2d23149ef78ee8b53ad53ac59ecb",
+  "T-ptr-struct/app.elf": "286348044e33a0f76668bffcf49bb5adef9dcca9f05a8a0f9f57a135c547abdc",
+  "T-ptr-union/app.elf": "45c5c0d69867a7b715279d6d1b547754fe89b31ec1f1869513cfbf53bce894db",
+  "T-ptr-fn/app.elf": "2d2d87bd47161bae8ea10197a9eefdabd6afa98a9185cc9dac3f0976f24254b9",
+  "T-ptr-array/app.elf": "f9354d7252d3528b9a0f075e193df32759c5723e27d1c367f51bc9d6fe277efa",
+  "T-ptr-cxx/app.elf": "2bed3d70da60a71bf1f6a07e7f01904c2a56c5a89cc3529869a2c0c4c785141b",
+  "T-ptr-g1/app.elf": "5287eb21cec559cecf8d347c8eb2b1d22305fcfc537b7aef6b038f9364f89fba",
+  "T-ptr-nog/app.elf": "e14222745b85b64ff8cce9a4b6c38865ccaa19e8e06eed3e82ceb4a39a6b7c11",
+  "T-ptr-partg/app.elf": "b06e85d9bb90009a7c125fbfee35dd99e2af87b1121c8dfd672ece1bf82258f9",
+  "T-ptr-kr/app.elf": "3a41b5fff9ad175806811442581dc089ace4919e501c1b2e209b077dc9f78000",
+  "T-ptr-split/app.elf": "67131c7cb44e12873d7198de4954662b8cd4fb3bc0b81e40a9b225de578a8b23",
+  "T-ptr-lto/app.elf": "6679c10bc3c739318101a662cf3b5aac128deeba77420588f5d9c165cb92cc0b",
+  "T-stripped/app.elf": "1553ae2508f0e5754844d7151e5d2f076dbef9915c743d896c551453f0f7bac0",
+  "T-acle-gone/app.elf": "0a954a55fecc194eee181e40b39cc9748b15f808cdd882b960bf450ea0e7f55e",
+  "T-nosect/app.elf": "f16b21097eb79864a6993cda103e36c69befc95f0d571d140a9314a6498ad0c9",
+  "M01-empty/p.elf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "M01-empty/t.elf": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "M03-magic/p.elf": "3bdbb4fe8397cd2b842430b39ccff01a8663c751945ef5e9a09e267fb8b1d359",
+  "M03-magic/t.elf": "3bdbb4fe8397cd2b842430b39ccff01a8663c751945ef5e9a09e267fb8b1d359",
+  "M04-hdr/p.elf": "78c4f1a30c68b1c919a4f0fe116bac6781b3c7e621de5352e10f97f29c9a95e4",
+  "M04-hdr/t.elf": "72816fb04a96bf7b11045b8002927ee46d1012e476ad525aa8f0399bcc086491",
+  "M05-half/p.elf": "a8be046ad7ba9085f7a33b62db0ed5362734c04251c174f36ac54f3d88ba8b8d",
+  "M05-half/t.elf": "a5bd0d8d0a740247b7dca5b203d3055e6baf3b1b04a1090473b0e712cb95ecb2",
+  "M06-minus1/p.elf": "0b4326c6e6375992e0e89d57c82fd57b173c673fd3ee72beeb9c3018569da86d",
+  "M06-minus1/t.elf": "ae414dea8a2f2fabd4e49c7450bcf046805626603bd182be8e18e7fb6bfd9a33",
+  "M07-random/p.elf": "267e5d2bb42138bdf23ccb5fbdea09385169de4c686f7c12034ccd7bb0c6899d",
+  "M07-random/t.elf": "267e5d2bb42138bdf23ccb5fbdea09385169de4c686f7c12034ccd7bb0c6899d",
+  "M08-text/p.elf": "9dd206755093ba9768c382334dcf4708e9b7b8f5c5a32de1f966156d3980b33f",
+  "M08-text/t.elf": "9dd206755093ba9768c382334dcf4708e9b7b8f5c5a32de1f966156d3980b33f",
+  "M10-shoff/p.elf": "2c2b16ea260b70cd583be2d56c649dcc527748845840a906276962f2040280dc",
+  "M10-shoff/t.elf": "c1ba4fe2db9ecf40f8af94eb4e6aee03ba6f8251f673c070342d89d00377035d",
+  "M11-shnum/p.elf": "7bb9652b81495cacac6eb4e11e62c760eaa7235ee4fa913bd96155f8be1fe220",
+  "M11-shnum/t.elf": "628eee9d1c3d22d49c6fc9cd40f15c62ab5ef06f893daecdf517f9a621c35f9d",
+  "M12-shstr/p.elf": "7a6c75b0a5a4230669c96164678edec79fbcf3e3fb0fe0894229572e632f0735",
+  "M12-shstr/t.elf": "62df30d01017892dcbdb6b12e13ef6d66ac325bdf722c09e4c8115fcec966841",
+  "M13-info-huge/p.elf": "b557782cf11f10248a612e748416657a15bc3673b3f0076c32d6af6288ea3d3c",
+  "M13-info-huge/t.elf": "52240ec13e0f2bd28776ea667d4a11141cc65574ec083f14990fd13cd730466c",
+  "M14-text-huge/p.elf": "2f8da5179e3a22d34e3f58079794c8723cece3ec98d0ef570c7e6a4126698048",
+  "M14-text-huge/t.elf": "0a6656d3fb4031d19c65b724657c4b85b0bb135ef5e926a7a3665e67dd795b8f",
+  "M15-abbrev/p.elf": "e17c0b46033c9f59ebc637c73f60b82c5b9b326f70adc5964c9afef42a3c75ee",
+  "M15-abbrev/t.elf": "07f4bfacc06e45646b133a819293ed3a22abeb20eb05418e30b8467895b69cbb",
+  "M16-info/p.elf": "2e719372509f3f001d0e5b126c122c1ed32d4b640b93a4e0580a5481ed6b497f",
+  "M16-info/t.elf": "f462382919f064fad147dbdbab0a8fe7069e3ed89647b26a119c94f575d5948d",
+  "M17-unitlen/p.elf": "d75434b3b56e6fc13fc6a0a1c284c57fce70d256c983820e2ec7f54f33f46cc3",
+  "M17-unitlen/t.elf": "baf6c1280240b7870fccc3de51360aeaf9702cc5c5243026bdd5ee5d6c552002",
+  "M18-line/p.elf": "6204fc3f80572ed8614f8b35ea7c413f650dbb5120ba85f5466d2c8437633498",
+  "M18-line/t.elf": "0f12e4d1e455f3532580ef487cb15449162fbffa040bd3fbd9e9a4a3af7cb3a4",
+  "M19-entsize/p.elf": "4084da77f9e69089ac5a06a3c17a54c104d76e714340195f335ef7b9baa86f58",
+  "M19-entsize/t.elf": "67755e815d8e795400889dcc3b9b6c20b05287d4e654e6fa59d41bee8b764b37",
+  "M20-symlink/p.elf": "75a79dbf31367f4b3af34d863aa6eaf563bff5a2d2ae7c0e3523ab76c4615f9a",
+  "M20-symlink/t.elf": "766a75dd01a91140f32a76aad67f91f2f2a1d9515aebf2a96a27ef96dff826e8",
+  "M21-strtab/p.elf": "bfeb878778905860403a54e7273639405d0e2771d1110a478cf77a376660004e",
+  "M21-strtab/t.elf": "67679f5fbfe2894da0a18d39856b9c281367e0ed367390d202de202cbcb83a02",
+  "M22-dstr/p.elf": "c1396a7bca45eb2c62376d9e787e1f6746d6369ffd7f4e8eb2506e39d9b44897",
+  "M22-dstr/t.elf": "b0ea9fece82b9bf7b47395864cfd6a467a8eae2cc55f9b639bafa74a26992b66",
+  "M23-symhuge/p.elf": "c36e3a7c34aadbdcba956098735b1bf000514afd9c665eebd9a68620d8b691cd",
+  "M23-symhuge/t.elf": "f94839181d8067759dee9046e2090f380bd2e7de5e3f78ed87a30bb41a5f9f59",
+  "M24-be/p.elf": "00396618284ab7f3cc9a0c5a5003fbfbb74367dbb758325e0da13aa098538d9c",
+  "M24-be/t.elf": "950a424c831044ff7eae17017fd1b7b89b165db8ed32213e98d0d67f44e2632f",
+  "M25-cls/p.elf": "e380130b923ce18de14082f198418a129abbfc77f4629f4a00ef754f6f3cb323",
+  "M25-cls/t.elf": "def92710decf9f934f55fb6b9688f8d52034fcbf10fe3f1c7cd6e7421b091ab8",
+  "M26-chdr/p.elf": "f5f4b96ec1e4ab92dcfce25f6032f4ee59320dae6fc48cef93566e32d6e23784",
+  "M26-chdr/t.elf": "c7c2b3faf97652f02dadbca45ccad27a073f94709f7a7f2b9db7eac2ff5c8f70",
+  "M27-x86/p.elf": "8a63c98320173f79e263115e10cefc170155e47d1fd4b5a70e4429d2699cae28",
+  "M27-x86/t.elf": "8a63c98320173f79e263115e10cefc170155e47d1fd4b5a70e4429d2699cae28",
+  "M29-infotype/p.elf": "3c5eaf7a28dfd65cbf8d11287e1c7e44f605ca8f43b8646b51be731c5c96fcbb",
+  "M29-infotype/t.elf": "c249f6184217e80fbea0e709293968772e1f8cc4df0c68c00d61506856938304",
+  "M30-ver/p.elf": "3059c467f475ceac5c38fa7697ce0aec8802bdcefd4969460ac2ae5d7cce2fb6",
+  "M30-ver/t.elf": "5962d1a14bc2529b940dff47f78ada216e0749c9b7e7df4509172248fdbf0f1e",
+  "M31-map-empty/bad.map": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "M33-map-rand/bad.map": "c61b1c1f96dea4a72fbcec4bd93009916bfb725c9af0a7e3178d9a85819b9996",
+  "M34-map-disc/bad.map": "49ce541cd399de1f44acc1497d98e5dc83983c7625acedb78dedb47a3411b80a",
+  "M35-map-cut/bad.map": "979dae17bd435e2af415fbb7dedc1131369769135554c6384d41cfee7d1e832c",
+  "M36-map-nul/bad.map": "0fdaaaca7134666df4f956a73de54464ded4bbdd021fa437d9ee584d05c33292",
+  "M37-map-huge/bad.map": "1a5ae38669ab55bc2e7dd33962c67e02e5c0f7c8b24724c5dcc16414ffd508a3"
+ }
+}

@@ -17,15 +17,33 @@ Packaging
   See RELEASE-STEPS.md.
 - Test workflow (`.github/workflows/test.yml`): Python 3.9 to 3.13, gcc/clang fixtures, tests run against the installed package; tests that need unicorn, Playwright, armclang or IAR skip when those are missing. The two verify tests that only need unicorn are now skipped without it.
 
+Fixed after a blind test (`presence` and `tz` failed it; both stay experimental until an independent test passes)
+
+- `presence` said `absent` for code that is in the image: objects were matched by base name (`b/util.o` for
+  `a/util.c`), clang `nodebug` functions, truncated maps, project archives named like `libm.a`, objects named
+  `*.S.o` and objects merged by `ld -r`. `absent` now needs a complete map that fits the ELF and full debug info
+  for every byte of linked code; everything else is `inconclusive`. Fewer functions are reported absent than before
+  (for example none in images with clang or `-g1` objects).
+- `presence --function f:FILE.c`: the file now also limits `present` answers. New reason `file_unconfirmed`.
+- `presence`: damaged or unreadable debug info (zstd compression, malformed DWARF) no longer ends in a traceback.
+  New reason `debug_unreadable`, a warning on stderr and exit code 2. JSON has a `problems` list and `"status": "experimental"`.
+- `tz`: with `-g1`, split or damaged debug info, or an incompletely described type, TZ-P1 is `not_checked` and not
+  `ok`. Parameters are taken from the function at the entry address, not from the first one with the same name;
+  pointers in deeply nested structures are found; C++ entry functions are checked. TZ-R1 is `not_checked` when a file
+  with reduced debug info could hold a SAU table. TZ-V2 is `review` for a function in NSC memory that starts with SG and
+  has no `__acle_se_` symbol. TZ-R2 is `not_checked` for a section without a load segment.
+- `verify` reports no longer contain the serial number of the debug probe. The old reports in `out/` are removed, a
+  redacted one is in `examples/verify-h573i-dk-example.txt`.
+
 Added
 
-- `memviz presence --elf app.elf --map app.map --function NAME[:FILE.c]`: static check whether a
+- **Experimental: gate failed, see limits.** `memviz presence --elf app.elf --map app.map --function NAME[:FILE.c]`: static check whether a
   function is in a linked image: present, absent (object_not_linked, section_gc_discarded,
   compiled_out) or inconclusive (lto, stripped, no_debug, possible_inline, incomplete_evidence), with
   the evidence. Absence is not claimed when linked code lacks debug info, DWARF is split, the map is
   from another build, or a C++ mangled or size-0 symbol may be the function. Text, Markdown or JSON output,
   `--fail-on STATE` for CI. See the README section for the limits.
-- `memviz tz --elf secure.elf`: static TrustZone-M boundary lint for a linked secure Armv8-M image.
+- **Experimental: gate failed, see limits.** `memviz tz --elf secure.elf`: static TrustZone-M boundary lint for a linked secure Armv8-M image.
   Checks the secure gateway veneers (form, stray SG patterns, placement, alignment), lists entry
   functions with pointer parameters, and checks the region map (overlap, secure content in non-secure
   memory, NSC size) from `--region` or a SAU table found through DWARF. Optional: non-secure image,
