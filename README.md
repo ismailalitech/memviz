@@ -79,7 +79,12 @@ map entry, DWARF finding) printed under it:
   `section_gc_discarded` (the section is listed under "Discarded input sections"), or
   `compiled_out` (needs `--source-root`: the linked compile unit has no DWARF entry for a function
   that the source file defines).
-* `inconclusive(reason)`: `lto`, `stripped`, `no_debug` or `possible_inline`.
+* `inconclusive(reason)`: `lto`, `stripped`, `no_debug`, `possible_inline` or `incomplete_evidence`.
+  The last one means that the map says "not linked" or "discarded" but something weakens that proof;
+  the `blocks absent:` lines say what: a linked object with code but without debug info (an inlined
+  copy could hide there), split DWARF, a map that does not match the ELF, a size-0 or C++ mangled
+  symbol of that name, a definition in DWARF that the map does not explain, or a function that the
+  compiler marked as inlined (it may be folded into a constant).
 
 `absent` is reported only when the symbol is missing, the map proves the object was not linked or
 the section was discarded, and DWARF shows no inlined instance. Anything less stays `inconclusive`.
@@ -96,11 +101,15 @@ Honest limits:
   inlined or folded) is `inconclusive(possible_inline)` by design, and this is where the floor
   was lost. On the same 28 truth-affected rows no row was reported absent (0 of 28, 95% upper
   bound about 10%). Treat this as a safety regression test, not an accuracy claim.
-* `absent` needs a GNU ld map with `-g` DWARF and an unstripped ELF. armlink and IAR maps are not
-  read here. Without `:FILE.c` for a function, `object_not_linked` cannot be proven.
+* `absent` needs a GNU ld map with `-g` DWARF for all linked application code and an unstripped ELF.
+  armlink and IAR maps are not read here. Without `:FILE.c` for a function (or with a header file),
+  `object_not_linked` cannot be proven.
+* Toolchain runtime archives (libgcc, libc, libm, libstdc++, ...) and objects named `*.S.o`/`*.S.obj`
+  may lack debug info without blocking `absent`. Objects merged with `ld -r` are checked as one
+  object, so a part of them without debug info is not noticed.
 * DWARF and symbols are read with pyelftools; function-name clones (`.isra`, `.part`, `.cold`,
-  `.constprop`) are treated as the function. LTO is recognised from `ltrans` objects in the map
-  only. The `compiled_out` path was not covered by the v2 gate (those cases were dropped).
+  `.constprop`) are treated as the function. LTO is recognised from object names in the map
+  and from the DWARF producer. For C++ give the mangled name of a function that was not found. The `compiled_out` path was not covered by the v2 gate (those cases were dropped).
 * No CVE data, no fix or backport detection, no VEX output in this command.
 
 ## Command line

@@ -6,8 +6,9 @@ Added
 
 - `memviz presence --elf app.elf --map app.map --function NAME[:FILE.c]`: static check whether a
   function is in a linked image: present, absent (object_not_linked, section_gc_discarded,
-  compiled_out) or inconclusive (lto, stripped, no_debug, possible_inline), with the evidence.
-  Absence is never claimed when the evidence is inconclusive. Text, Markdown or JSON output,
+  compiled_out) or inconclusive (lto, stripped, no_debug, possible_inline, incomplete_evidence), with
+  the evidence. Absence is not claimed when linked code lacks debug info, DWARF is split, the map is
+  from another build, or a C++ mangled or size-0 symbol may be the function. Text, Markdown or JSON output,
   `--fail-on STATE` for CI. See the README section for the limits.
 
 ## 0.2.0 (2026-12-18)
