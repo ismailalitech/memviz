@@ -17,7 +17,9 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-latest
-    environment: pypi
+    environment:
+      name: pypi
+      url: https://pypi.org/project/memviz-mcu/
     permissions:
       id-token: write
     steps:

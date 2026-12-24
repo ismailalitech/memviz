@@ -71,7 +71,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-arm-none-eabi
-          pip install memviz
+          pip install memviz-mcu
 
       - name: Build the firmware
         run: make -j"$(nproc)"
@@ -149,7 +149,7 @@ jobs:
 
 Notes
 
-- `pip install memviz` needs the package on PyPI. Until it is published, install it from a
+- `pip install memviz-mcu` needs the package on PyPI. Until it is published, install it from a
   checkout or a wheel instead, for example `pip install ./tools/memviz`.
 - The report and diff steps store the exit code and do not fail on their own. The last step
   fails the job, after the summary, the artifact and the comment are written.
@@ -199,7 +199,7 @@ size:
   needs: [build]
   script:
     - apt-get update && apt-get install -y curl jq
-    - pip install memviz
+    - pip install memviz-mcu
     - report_rc=0
     - memviz report --elf build/app.elf --map build/app.map
         --budget flash=90% --budget ram=80%

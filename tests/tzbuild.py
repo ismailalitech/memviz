@@ -2,7 +2,7 @@
 import os
 import subprocess
 
-from memviz import toolchains
+from memviz_mcu import toolchains
 
 LD = """ENTRY(main)
 MEMORY {{ FLASH (rx): ORIGIN = 0x10000000, LENGTH = 64K

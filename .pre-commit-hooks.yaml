@@ -1,3 +1,4 @@
+# pre-commit installs this repo (distribution memviz-mcu); the command is memviz.
 - id: memviz-report
   name: memviz memory budget
   description: Fail when a linked ELF exceeds a memory budget (set args, e.g. [--elf, build/app.elf, --budget, flash=90%])

@@ -3,13 +3,13 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "memviz"
+name = "memviz-mcu"
 version = "0.3.0"
-description = "Animated view of where every C variable lives in an MCU's memory, from real DWARF and symbols"
+description = "Firmware memory maps, size budgets and security checks from ELF/DWARF and linker map files: HTML/GIF map, CI report/diff, function-presence check, TrustZone-M veneer/SAU lint."
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Ali Ismail"}]
-keywords = ["embedded", "arm", "cortex-m", "dwarf", "elf", "firmware", "memory", "trustzone", "map-file"]
+keywords = ["embedded", "firmware", "elf", "dwarf", "linker-map", "memory-map", "code-size", "trustzone-m"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
@@ -21,6 +21,7 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
     "Topic :: Software Development :: Build Tools",
     "Topic :: Software Development :: Embedded Systems",
 ]
@@ -38,13 +39,14 @@ Repository = "https://github.com/ismailalitech/memviz"
 Changelog = "https://github.com/ismailalitech/memviz/blob/master/CHANGELOG.md"
 
 [project.scripts]
-memviz = "memviz.cli:main"
+memviz = "memviz_mcu.cli:main"
+memviz-mcu = "memviz_mcu.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-memviz = ["stubs/*.h", "render/*", "boards/*", "boards/*/*"]
+memviz_mcu = ["stubs/*.h", "render/*", "boards/*", "boards/*/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

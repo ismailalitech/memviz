@@ -3,8 +3,8 @@ import os
 
 import pytest
 
-from memviz import toolchains
-from memviz.cli import main
+from memviz_mcu import toolchains
+from memviz_mcu.cli import main
 
 FIX = os.path.join(os.path.dirname(__file__), "fixtures")
 HAVE = {k: isinstance(v, toolchains.Toolchain) for k, v in toolchains.available().items()}

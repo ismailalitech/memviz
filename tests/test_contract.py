@@ -4,8 +4,8 @@ import os
 
 import pytest
 
-from memviz import toolchains
-from memviz.analyze import analyze_compile, compare
+from memviz_mcu import toolchains
+from memviz_mcu.analyze import analyze_compile, compare
 
 FIX = os.path.join(os.path.dirname(__file__), "fixtures")
 TOP = {"schema", "file", "path", "lines", "mode", "compiler", "cc", "cpu", "opt", "decls", "sections", "regions",

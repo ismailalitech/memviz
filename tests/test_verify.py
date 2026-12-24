@@ -6,10 +6,10 @@ import os
 
 import pytest
 
-from memviz import toolchains
-from memviz.verify import cli as vcli
-from memviz.verify.firmware import load_board
-from memviz.verify.probes import ProbeError, SimProbe
+from memviz_mcu import toolchains
+from memviz_mcu.verify import cli as vcli
+from memviz_mcu.verify.firmware import load_board
+from memviz_mcu.verify.probes import ProbeError, SimProbe
 
 FIX = os.path.join(os.path.dirname(__file__), "fixtures")
 HAVE_CLANG = isinstance(toolchains.available()["clang"], toolchains.Toolchain)
@@ -64,10 +64,10 @@ def test_sim_verify(board, opt, tmp_path):
 @need
 def test_sim_detects_wrong_model(tmp_path):
     """A wrong expectation must fail: corrupt one .data initialiser in the simulated flash."""
-    from memviz.analyze import analyze_elf
-    from memviz.elfread import Binary
-    from memviz.verify import checks as C
-    from memviz.verify.firmware import build, flash_image
+    from memviz_mcu.analyze import analyze_elf
+    from memviz_mcu.elfread import Binary
+    from memviz_mcu.verify import checks as C
+    from memviz_mcu.verify.firmware import build, flash_image
     board = load_board("sim-cortex-m4")
     elf, mp = build(board, [os.path.join(FIX, "example.c")], toolchains.find("clang"), "O0", [], str(tmp_path))
     model = analyze_elf(elf, os.path.join(FIX, "example.c"), ".", "cortex-m4", mapfile=mp)

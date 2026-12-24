@@ -2,6 +2,14 @@
 
 ## 0.3.0 (2026-12-24)
 
+Breaking
+
+- The Python import path changed from `memviz` to `memviz_mcu` (`from memviz_mcu import sizes`), and
+  the distribution name is `memviz-mcu`, because `memviz` on PyPI is an unrelated C++ project. There
+  is no `memviz` compatibility module. The repository and the `memviz` command keep their name;
+  `memviz-mcu` is a second name for the same command. Coming from an older source install, run
+  `pip uninstall memviz` first.
+
 Packaging
 
 - PyPI metadata (classifiers, keywords, authors), release workflow with trusted publishing,

@@ -44,7 +44,7 @@ def build_placements(dirpath, grown=False, opt="O0"):
     """fixtures/placements.c + elfproj/startup.c + a sink() -> (elf, map), compiled with
     arm-none-eabi-gcc and linked with -Wl,-Map and elfproj/link.ld (FLASH 64K, RAM 20K).
     grown=True enlarges rx_buffer by GROWN_RAM bytes and adds extra_table (GROWN_FLASH bytes)."""
-    from memviz import toolchains
+    from memviz_mcu import toolchains
     tc = toolchains.find("gcc")
     os.makedirs(dirpath, exist_ok=True)
     src = open(os.path.join(FIXTURES, "placements.c")).read()

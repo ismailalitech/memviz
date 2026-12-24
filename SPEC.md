@@ -127,7 +127,7 @@ Also test:
 
 ## Deliverables
 - A Python package `memviz` with a CLI entry point.
-- A README with the install line (`pip install memviz` / from source), a 30-second quick start, a screenshot or GIF, and a limitations section (literals and heap are inferred; LTO and C++ name mangling are not supported in v1).
+- A README with the install line (`pip install memviz-mcu` / from source), a 30-second quick start, a screenshot or GIF, and a limitations section (literals and heap are inferred; LTO and C++ name mangling are not supported in v1).
 - An `examples/` folder with the post's example file (below) and its generated HTML and GIF.
 - The tests above, passing with both compilers.
 - License: MIT.

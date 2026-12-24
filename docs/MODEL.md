@@ -1,8 +1,8 @@
 # memviz JSON model (contract between extraction and rendering)
 
 Version: `"schema": 1`. Produced by `memviz ... --json out.json` and embedded in the
-HTML. The extraction side (src/memviz/*.py outside render/) writes it; the renderer
-(src/memviz/render/) only reads it. Every field below is always present unless it is
+HTML. The extraction side (src/memviz_mcu/*.py outside render/) writes it; the renderer
+(src/memviz_mcu/render/) only reads it. Every field below is always present unless it is
 marked "optional" (then it may be absent or `null`). Unknown extra fields must be
 ignored by the renderer. Example: `tests/fixtures/model_example.json`.
 

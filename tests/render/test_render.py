@@ -18,8 +18,8 @@ pw = pytest.importorskip("playwright.sync_api")
 Image = pytest.importorskip("PIL.Image")
 ImageChops = pytest.importorskip("PIL.ImageChops")
 
-from memviz import render  # noqa: E402
-from memviz.render import export  # noqa: E402
+from memviz_mcu import render  # noqa: E402
+from memviz_mcu.render import export  # noqa: E402
 
 HERE = Path(__file__).parent
 FIX = HERE / "fixtures"

@@ -7,8 +7,8 @@ import os
 import pytest
 
 from helpers import objdump_syms, section_bytes
-from memviz import toolchains
-from memviz.analyze import analyze_compile
+from memviz_mcu import toolchains
+from memviz_mcu.analyze import analyze_compile
 
 FIX = os.path.join(os.path.dirname(__file__), "fixtures")
 FIXTURES = ["example.c", "placements.c", "structs.c", "big300.c"]

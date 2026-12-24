@@ -6,9 +6,9 @@ import subprocess
 import pytest
 
 from helpers import objdump_syms, size_berkeley
-from memviz import toolchains
-from memviz.analyze import analyze_elf
-from memviz.cli import main as cli_main
+from memviz_mcu import toolchains
+from memviz_mcu.analyze import analyze_elf
+from memviz_mcu.cli import main as cli_main
 
 PROJ = os.path.join(os.path.dirname(__file__), "fixtures", "elfproj")
 TCS = toolchains.available()

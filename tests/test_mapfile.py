@@ -1,7 +1,7 @@
 """Linker map parsers on small hand-written excerpts (tests/fixtures/maps/)."""
 import os
 
-from memviz import mapfile, regions
+from memviz_mcu import mapfile, regions
 
 MAPS = os.path.join(os.path.dirname(__file__), "fixtures", "maps")
 

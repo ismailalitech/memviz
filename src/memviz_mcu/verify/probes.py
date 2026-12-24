@@ -40,7 +40,7 @@ class PyOCDProbe(Probe):
             from pyocd.core.helpers import ConnectHelper
             from pyocd.core.target import Target
         except ImportError as e:  # pragma: no cover
-            raise ProbeError("pyOCD is not installed: pip install 'memviz[verify]'") from e
+            raise ProbeError("pyOCD is not installed: pip install 'memviz-mcu[verify]'") from e
         self.Target = Target
         opts = {"frequency": frequency, "connect_mode": "halt", "chip_erase": "sector", "smart_flash": True,
                 "resume_on_disconnect": False}

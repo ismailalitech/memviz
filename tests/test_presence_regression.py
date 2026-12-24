@@ -13,7 +13,7 @@ import shutil
 
 import pytest
 
-from memviz import presence
+from memviz_mcu import presence
 
 FW = os.environ.get("FWVEX_DIR", os.path.expanduser("~/fwvex"))
 G2 = os.path.join(FW, "gate2")

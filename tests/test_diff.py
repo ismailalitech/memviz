@@ -6,8 +6,8 @@ import re
 import pytest
 
 from helpers import FIXTURES, GROWN_FLASH, GROWN_RAM, build_placements, size_berkeley
-from memviz import sizes, toolchains
-from memviz.cli import main
+from memviz_mcu import sizes, toolchains
+from memviz_mcu.cli import main
 
 pytestmark = pytest.mark.skipif(not isinstance(toolchains.available()["gcc"], toolchains.Toolchain),
                                 reason="arm-none-eabi-gcc missing")

@@ -1,3 +1,5 @@
+Not related to the C++ MemViz project (pip install memviz).
+
 # memviz
 
 **Where does each C variable live?** memviz compiles your C file for an ARM Cortex-M
@@ -15,9 +17,15 @@ shows it as **optimised away**.
 ## Install
 
 ```sh
-pip install memviz                      # from PyPI (once published; see RELEASE-STEPS.md for the name check)
+pipx install memviz-mcu                 # from PyPI (once published)
+uv tool install memviz-mcu              # the same with uv
 pip install -e '.[video,verify,test]'   # from source
 ```
+
+**PyPI name:** the package is `memviz-mcu`, the command is `memviz` (alias `memviz-mcu`) and the
+Python import is `memviz_mcu`. The PyPI package `memviz` is a different project that also installs a
+`memviz` command, so install this tool with pipx or uv, or in its own virtual environment. If both
+are in one environment, use the `memviz-mcu` command. Up to 0.2.0 the import was `memviz`.
 
 You need an ARM compiler: `arm-none-eabi-gcc` (preferred) or `clang`
 (and `arm-none-eabi-ld` from binutils for ELF builds). armclang (Arm Compiler 6)

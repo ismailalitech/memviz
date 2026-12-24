@@ -298,7 +298,7 @@ def main(argv=None):
         try:
             from . import render
         except ImportError:
-            print("memviz: the renderer (memviz.render) is not available; only the JSON model was produced",
+            print("memviz: the renderer (memviz_mcu.render) is not available; only the JSON model was produced",
                   file=sys.stderr)
             return 0 if args.json else 1
         opts = {"html": args.output or "memviz.html", "gif": args.gif, "mp4": args.mp4, "size": args.size,

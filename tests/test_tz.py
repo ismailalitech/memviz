@@ -7,8 +7,8 @@ import subprocess
 import pytest
 
 import tzbuild
-from memviz import toolchains, tz
-from memviz.cli import main
+from memviz_mcu import toolchains, tz
+from memviz_mcu.cli import main
 
 pytestmark = pytest.mark.skipif(not isinstance(toolchains.available()["gcc"], toolchains.Toolchain),
                                 reason="arm-none-eabi-gcc missing")
