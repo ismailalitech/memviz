@@ -19,6 +19,7 @@ try:
 except ImportError:
     HAVE_UC = False
 need = pytest.mark.skipif(not (HAVE_CLANG and HAVE_UC), reason="needs clang and unicorn")
+need_uc = pytest.mark.skipif(not HAVE_UC, reason="needs unicorn")
 
 
 def test_board_memory_from_linker_script():
@@ -85,6 +86,7 @@ def test_sim_detects_wrong_model(tmp_path):
     assert [c["decl"] for c in bad] == ["global_init"]
 
 
+@need_uc
 def test_program_refuses_out_of_range():
     p = SimProbe("cortex-m4", [(0x08000000, 0x10000), (0x20000000, 0x10000)])
     with pytest.raises(ProbeError):
@@ -108,6 +110,7 @@ def test_refuses_trustzone_enabled(tmp_path, monkeypatch):
     assert rc == 2 and written == []
 
 
+@need_uc
 def test_backup_and_restore_roundtrip(tmp_path):
     board = load_board("sim-cortex-m4")
     board["id"] = "sim"

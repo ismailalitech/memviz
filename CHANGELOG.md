@@ -15,6 +15,7 @@ Packaging
 - PyPI metadata (classifiers, keywords, authors), release workflow with trusted publishing,
   composite GitHub Action (`action.yml`) and pre-commit hooks (`.pre-commit-hooks.yaml`).
   See RELEASE-STEPS.md.
+- Test workflow (`.github/workflows/test.yml`): Python 3.9 to 3.13, gcc/clang fixtures, tests run against the installed package; tests that need unicorn, Playwright, armclang or IAR skip when those are missing. The two verify tests that only need unicorn are now skipped without it.
 
 Added
 

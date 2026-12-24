@@ -1,0 +1,28 @@
+name: test
+on:
+  push:
+    branches: [master]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      # Compilers for the ELF fixtures. Tests that need a missing toolchain are skipped.
+      # armclang and IAR are commercial and not installed here, so their matrix cells skip;
+      # the optional extras unicorn/pyocd/playwright are not installed, so verify and render
+      # tests skip too (they are covered locally).
+      - name: Install toolchains
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi binutils-arm-none-eabi clang lld
+      # Non-editable install: the tests run against the installed package, not src/.
+      - run: python -m pip install ".[test]"
+      - run: python -m pytest -ra -q
