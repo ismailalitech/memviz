@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-24)
 
-Second blind test (24 Dec 2026): `presence` and `tz` failed again. Both stay **experimental**; no further scored round is
-planned. Use them as hints, never as proof of absence.
+**`presence` and `tz` are EXPERIMENTAL in 0.3.0.** They failed two blind tests; use them as hints, never as proof.
+
+Second blind test (24 Dec 2026): `presence` and `tz` failed again. Fixes made after the test are not a re-score; no further scored round is planned.
 
 - Result, `presence`: 11 false `absent` answers from 8 images, of 1164 questions about functions that are in a valid image
   (7 of the 11 were documented limits). `absent` was proven for 29 % of the functions that are not in the image (225 of 773),
@@ -20,7 +21,7 @@ planned. Use them as hints, never as proof of absence.
   fixed after the test, without a new scored round.
 - README: the remaining false-`absent` classes are listed under "Honest limits".
 
-## 0.3.0 (2026-12-24)
+### Earlier 0.3.0 notes
 
 Breaking
 
