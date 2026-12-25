@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+Second blind test (24 Dec 2026): `presence` and `tz` failed again. Both stay **experimental**; no further scored round is
+planned. Use them as hints, never as proof of absence.
+
+- Result, `presence`: 11 false `absent` answers from 8 images, of 1164 questions about functions that are in a valid image
+  (7 of the 11 were documented limits). `absent` was proven for 29 % of the functions that are not in the image (225 of 773),
+  55 % in plain gcc `-g` images without LTO. 0 false `absent` on 121 damaged inputs.
+- Result, `tz`: 0 false `ok` of 88 seeded defects (and 107 damaged files); 80 % (70 of 88) found by a check for that defect,
+  20 % (18) `not_checked`. One hang on a damaged file.
+- Fixed: `tz` ran for ever on DWARF whose `DW_AT_sibling` points to its own entry. DWARF child lists are now read with a guard
+  (offsets must grow, step and 30 s time budget); the file gives `not_checked` and a note. `report` gives a note and the
+  default `--elf` mode a clean error with exit code 1 for the same file. Tests: `tests/test_dwarf_guard.py`.
+- Changed: `presence` no longer says `object_not_linked` when a function of that name is linked from another file (the file
+  may have been renamed, for example by `-ffile-prefix-map`), and no longer says `absent` for a bare name or an assembly file
+  when assembly code is linked and the symbol table has no local symbols (`-Wl,-x`). Both are `inconclusive`
+  (`incomplete_evidence`). Fewer functions are reported absent (2 of the 225 correct answers of the test corpus). Tests: `tests/test_known_limits.py`. These two classes were
+  fixed after the test, without a new scored round.
+- README: the remaining false-`absent` classes are listed under "Honest limits".
+
 ## 0.3.0 (2026-12-24)
 
 Breaking

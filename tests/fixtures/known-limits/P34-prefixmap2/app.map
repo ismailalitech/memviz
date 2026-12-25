@@ -1,0 +1,225 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 obj/start.o
+ .data          0x00000000        0x0 obj/start.o
+ .bss           0x00000000        0x0 obj/start.o
+ .text          0x00000000        0x0 obj/main.o
+ .data          0x00000000        0x0 obj/main.o
+ .bss           0x00000000        0x0 obj/main.o
+ .text          0x00000000        0x0 obj/drv/uart.o
+ .data          0x00000000        0x0 obj/drv/uart.o
+ .bss           0x00000000        0x0 obj/drv/uart.o
+ .text.uart_poll
+                0x00000000       0x28 obj/drv/uart.o
+ .text.uart_break
+                0x00000000       0x28 obj/drv/uart.o
+ .text          0x00000000        0x0 obj/drv/a/clip.o
+ .data          0x00000000        0x0 obj/drv/a/clip.o
+ .bss           0x00000000        0x0 obj/drv/a/clip.o
+ .text          0x00000000        0x0 obj/drv/b/clip.o
+ .data          0x00000000        0x0 obj/drv/b/clip.o
+ .bss           0x00000000        0x0 obj/drv/b/clip.o
+ .text.b_clip_run
+                0x00000000       0x2c obj/drv/b/clip.o
+ .debug_info    0x00000000      0x116 obj/drv/b/clip.o
+ .debug_abbrev  0x00000000       0xec obj/drv/b/clip.o
+ .debug_loclists
+                0x00000000       0x3d obj/drv/b/clip.o
+ .debug_aranges
+                0x00000000       0x20 obj/drv/b/clip.o
+ .debug_rnglists
+                0x00000000       0x1f obj/drv/b/clip.o
+ .debug_line    0x00000000       0xb4 obj/drv/b/clip.o
+ .debug_str     0x00000000      0x173 obj/drv/b/clip.o
+ .comment       0x00000000       0x27 obj/drv/b/clip.o
+ .debug_frame   0x00000000       0x20 obj/drv/b/clip.o
+ .ARM.attributes
+                0x00000000       0x34 obj/drv/b/clip.o
+ .text          0x00000000        0x0 obj/7f3a.o
+ .data          0x00000000        0x0 obj/7f3a.o
+ .bss           0x00000000        0x0 obj/7f3a.o
+ .text.frame_dump
+                0x00000000       0x28 obj/7f3a.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x08000000         0x00040000         xr
+RAM              0x20000000         0x00010000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD obj/start.o
+LOAD obj/main.o
+LOAD obj/drv/uart.o
+LOAD obj/drv/a/clip.o
+LOAD obj/drv/b/clip.o
+LOAD obj/7f3a.o
+LOAD obj/libnet.a
+LOAD /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v8-m.main/nofp/libgcc.a
+                0x20010000                        _estack = 0x20010000
+
+.isr_vector     0x08000000       0x40
+ *(.isr_vector)
+ .isr_vector    0x08000000       0x40 obj/start.o
+                0x08000000                vectors
+
+.text           0x08000040      0x188
+ *(.text .text.*)
+ .text.Reset_Handler
+                0x08000040       0x60 obj/start.o
+                0x08000040                Reset_Handler
+ .text.startup.main
+                0x080000a0       0x24 obj/main.o
+                0x080000a0                main
+ .text.uart_tx  0x080000c4       0x54 obj/drv/uart.o
+                0x080000c4                uart_tx
+ .text.a_clip_run
+                0x08000118       0x2c obj/drv/a/clip.o
+                0x08000118                a_clip_run
+ .text.frame_len
+                0x08000144       0x28 obj/7f3a.o
+ .text.frame_decode
+                0x0800016c       0x5c obj/7f3a.o
+                0x0800016c                frame_decode
+ *(.rodata .rodata.*)
+                0x080001c8                        . = ALIGN (0x4)
+
+.glue_7         0x080001c8        0x0
+ .glue_7        0x080001c8        0x0 linker stubs
+
+.glue_7t        0x080001c8        0x0
+ .glue_7t       0x080001c8        0x0 linker stubs
+
+.vfp11_veneer   0x080001c8        0x0
+ .vfp11_veneer  0x080001c8        0x0 linker stubs
+
+.v4_bx          0x080001c8        0x0
+ .v4_bx         0x080001c8        0x0 linker stubs
+
+.iplt           0x080001c8        0x0
+ .iplt          0x080001c8        0x0 obj/start.o
+
+.rel.dyn        0x080001c8        0x0
+ .rel.iplt      0x080001c8        0x0 obj/start.o
+
+.ARM.exidx
+ *(.ARM.exidx*)
+
+.data           0x20000000        0x0 load address 0x080001c8
+                0x20000000                        _sdata = .
+ *(.data .data.*)
+                0x20000000                        . = ALIGN (0x4)
+                0x20000000                        _edata = .
+                0x080001c8                        _sidata = LOADADDR (.data)
+
+.igot.plt       0x20000000        0x0 load address 0x080001c8
+ .igot.plt      0x20000000        0x0 obj/start.o
+
+.bss            0x20000000       0x20 load address 0x080001c8
+                0x20000000                        _sbss = .
+ *(.bss .bss.* COMMON)
+ .bss.g_sink    0x20000000       0x20 obj/start.o
+                0x20000000                g_sink
+                0x20000020                        . = ALIGN (0x4)
+                0x20000020                        _ebss = .
+                0x20000020                        end = .
+OUTPUT(app.elf elf32-littlearm)
+LOAD linker stubs
+
+.debug_info     0x00000000      0x745
+ .debug_info    0x00000000      0x15f obj/start.o
+ .debug_info    0x0000015f      0x13c obj/main.o
+ .debug_info    0x0000029b      0x1b8 obj/drv/uart.o
+ .debug_info    0x00000453      0x116 obj/drv/a/clip.o
+ .debug_info    0x00000569      0x1dc obj/7f3a.o
+
+.debug_abbrev   0x00000000      0x501
+ .debug_abbrev  0x00000000       0xe1 obj/start.o
+ .debug_abbrev  0x000000e1       0xd1 obj/main.o
+ .debug_abbrev  0x000001b2      0x129 obj/drv/uart.o
+ .debug_abbrev  0x000002db       0xec obj/drv/a/clip.o
+ .debug_abbrev  0x000003c7      0x13a obj/7f3a.o
+
+.debug_loclists
+                0x00000000      0x18c
+ .debug_loclists
+                0x00000000       0x46 obj/start.o
+ .debug_loclists
+                0x00000046       0x17 obj/main.o
+ .debug_loclists
+                0x0000005d       0x70 obj/drv/uart.o
+ .debug_loclists
+                0x000000cd       0x38 obj/drv/a/clip.o
+ .debug_loclists
+                0x00000105       0x87 obj/7f3a.o
+
+.debug_aranges  0x00000000       0xc0
+ .debug_aranges
+                0x00000000       0x20 obj/start.o
+ .debug_aranges
+                0x00000020       0x20 obj/main.o
+ .debug_aranges
+                0x00000040       0x30 obj/drv/uart.o
+ .debug_aranges
+                0x00000070       0x20 obj/drv/a/clip.o
+ .debug_aranges
+                0x00000090       0x30 obj/7f3a.o
+
+.debug_rnglists
+                0x00000000       0xb9
+ .debug_rnglists
+                0x00000000       0x13 obj/start.o
+ .debug_rnglists
+                0x00000013       0x13 obj/main.o
+ .debug_rnglists
+                0x00000026       0x3a obj/drv/uart.o
+ .debug_rnglists
+                0x00000060       0x1f obj/drv/a/clip.o
+ .debug_rnglists
+                0x0000007f       0x3a obj/7f3a.o
+
+.debug_line     0x00000000      0x581
+ .debug_line    0x00000000       0xfe obj/start.o
+ .debug_line    0x000000fe       0xd1 obj/main.o
+ .debug_line    0x000001cf      0x174 obj/drv/uart.o
+ .debug_line    0x00000343       0xac obj/drv/a/clip.o
+ .debug_line    0x000003ef      0x192 obj/7f3a.o
+
+.debug_str      0x00000000      0x20c
+ .debug_str     0x00000000      0x20c obj/start.o
+                                0x1a3 (size before relaxing)
+ .debug_str     0x0000020c      0x182 obj/main.o
+ .debug_str     0x0000020c      0x187 obj/drv/uart.o
+ .debug_str     0x0000020c      0x173 obj/drv/a/clip.o
+ .debug_str     0x0000020c      0x18e obj/7f3a.o
+
+.comment        0x00000000       0x26
+ .comment       0x00000000       0x26 obj/start.o
+                                 0x27 (size before relaxing)
+ .comment       0x00000026       0x27 obj/main.o
+ .comment       0x00000026       0x27 obj/drv/uart.o
+ .comment       0x00000026       0x27 obj/drv/a/clip.o
+ .comment       0x00000026       0x27 obj/7f3a.o
+
+.ARM.attributes
+                0x00000000       0x34
+ .ARM.attributes
+                0x00000000       0x34 obj/start.o
+ .ARM.attributes
+                0x00000034       0x34 obj/main.o
+ .ARM.attributes
+                0x00000068       0x34 obj/drv/uart.o
+ .ARM.attributes
+                0x0000009c       0x34 obj/drv/a/clip.o
+ .ARM.attributes
+                0x000000d0       0x34 obj/7f3a.o
+
+.debug_frame    0x00000000      0x100
+ .debug_frame   0x00000000       0x28 obj/start.o
+ .debug_frame   0x00000028       0x28 obj/main.o
+ .debug_frame   0x00000050       0x48 obj/drv/uart.o
+ .debug_frame   0x00000098       0x20 obj/drv/a/clip.o
+ .debug_frame   0x000000b8       0x48 obj/7f3a.o

@@ -365,7 +365,7 @@ def _pointer_in(t, seen) -> bool | None:
     if t.tag in ("DW_TAG_structure_type", "DW_TAG_union_type", "DW_TAG_class_type"):
         if "DW_AT_declaration" in t.attributes or "DW_AT_signature" in t.attributes:
             return None
-        found = [_has_pointer(_type_die(m), seen) for m in t.iter_children()
+        found = [_has_pointer(_type_die(m), seen) for m in debuginfo.children(t)
                  if m.tag in ("DW_TAG_member", "DW_TAG_inheritance") and "DW_AT_external" not in m.attributes]
         return True if True in found else None if None in found else False
     return None
@@ -380,7 +380,7 @@ def _sau_layout(var):
     if st is None or st.tag != "DW_TAG_structure_type":
         return None
     mem = {}
-    for m in st.iter_children():
+    for m in debuginfo.children(st):
         off = m.attributes.get("DW_AT_data_member_location")
         if m.tag == "DW_TAG_member" and off is not None and isinstance(off.value, int):
             mem[(_name(m) or "").lower()] = (off.value, type_size(_type_die(m)))
@@ -405,7 +405,7 @@ def _entry_params(unit, die, entry):
         return None, f"debug info of {unit.name or 'its unit'} is reduced (-g1 or split), parameters are not in it"
     lists, names, d = [], set(), die
     for _ in range(8):                              # an optimised copy can have fewer parameters than its origin
-        lists.append([p for p in d.iter_children()
+        lists.append([p for p in debuginfo.children(d)
                       if p.tag in ("DW_TAG_formal_parameter", "DW_TAG_unspecified_parameters")])
         names |= debuginfo.die_names(d)
         ref = next((r for r in ("DW_AT_abstract_origin", "DW_AT_specification") if r in d.attributes), None)
@@ -431,29 +431,30 @@ def scan_dwarf(im: Image, gws) -> Dwarf:
     at = {a: g.name for g in gws for a in (g.addr, g.body) if a is not None}
     done, reduced = set(), []
     try:
-        for cu in dw.iter_CUs():
-            unit, entries, sau = debuginfo.Unit(dw, cu), [], []
-            unit.files                              # raises when the line table header is damaged
-            for d in unit.top.iter_children():
-                unit.see(d)
-                if d.tag == "DW_TAG_subprogram":
-                    # by address, not by name: another file can have a static function with the same name
-                    starts = [lo for lo, _ in debuginfo.code_ranges(dw, cu, d)[0]] if at else []
-                    entries += [(at[lo], d) for lo in starts if lo in at]
-                elif d.tag == "DW_TAG_variable" and "DW_AT_location" in d.attributes:
-                    lay = _sau_layout(d)
-                    if lay:
-                        sau.append((d, lay))
-            for name, d in entries:
-                ps, why = _entry_params(unit, d, name)
-                if ps is None:
-                    out.why.setdefault(name, why)
-                else:
-                    out.params.setdefault(name, ps)
-            for d, lay in sau:
-                _read_sau(im, d, lay, out.regions, out.notes, done)
-            if unit.reduced and not unit.asm:
-                reduced.append(unit.name or "?")
+        with debuginfo.guarded():                   # a damaged file must end in not_checked, never in a hang
+            for cu in dw.iter_CUs():
+                unit, entries, sau = debuginfo.Unit(dw, cu), [], []
+                unit.files                              # raises when the line table header is damaged
+                for d in debuginfo.children(unit.top):
+                    unit.see(d)
+                    if d.tag == "DW_TAG_subprogram":
+                        # by address, not by name: another file can have a static function with the same name
+                        starts = [lo for lo, _ in debuginfo.code_ranges(dw, cu, d)[0]] if at else []
+                        entries += [(at[lo], d) for lo in starts if lo in at]
+                    elif d.tag == "DW_TAG_variable" and "DW_AT_location" in d.attributes:
+                        lay = _sau_layout(d)
+                        if lay:
+                            sau.append((d, lay))
+                for name, d in entries:
+                    ps, why = _entry_params(unit, d, name)
+                    if ps is None:
+                        out.why.setdefault(name, why)
+                    else:
+                        out.params.setdefault(name, ps)
+                for d, lay in sau:
+                    _read_sau(im, d, lay, out.regions, out.notes, done)
+                if unit.reduced and not unit.asm:
+                    reduced.append(unit.name or "?")
     except Exception as e:                          # damaged or unknown DWARF: report, never guess
         out.damage.append(f"DWARF could not be read completely ({debuginfo.describe(e)})")
         out.notes.append(out.damage[-1] + UNREAD)

@@ -1,0 +1,182 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 obj/start.o
+ .data          0x00000000        0x0 obj/start.o
+ .bss           0x00000000        0x0 obj/start.o
+ .text          0x00000000        0x0 obj/main.o
+ .data          0x00000000        0x0 obj/main.o
+ .bss           0x00000000        0x0 obj/main.o
+ .text          0x00000000        0x0 obj/arch/isr.o
+ .data          0x00000000        0x0 obj/arch/isr.o
+ .bss           0x00000000        0x0 obj/arch/isr.o
+ .text.isr_tail
+                0x00000000       0x28 obj/arch/isr.o
+ .text          0x00000000        0x0 obj/arch/copy.o
+ .data          0x00000000        0x0 obj/arch/copy.o
+ .bss           0x00000000        0x0 obj/arch/copy.o
+ .text.copy_slow
+                0x00000000        0x8 obj/arch/copy.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x08000000         0x00040000         xr
+RAM              0x20000000         0x00010000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD obj/start.o
+LOAD obj/main.o
+LOAD obj/arch/isr.o
+LOAD obj/arch/copy.o
+LOAD obj/libn.a
+LOAD /usr/lib/gcc/arm-none-eabi/13.2.1/thumb/v8-m.main/nofp/libgcc.a
+                0x20010000                        _estack = 0x20010000
+
+.isr_vector     0x08000000       0x40
+ *(.isr_vector)
+ .isr_vector    0x08000000       0x40 obj/start.o
+                0x08000000                vectors
+
+.text           0x08000040       0xbc
+ *(.text .text.*)
+ .text.Reset_Handler
+                0x08000040       0x60 obj/start.o
+                0x08000040                Reset_Handler
+ .text.startup.main
+                0x080000a0       0x20 obj/main.o
+                0x080000a0                main
+ .text.isr_used
+                0x080000c0       0x28 obj/arch/isr.o
+                0x080000c0                isr_used
+ .text.copy_fast
+                0x080000e8       0x14 obj/arch/copy.o
+                0x080000e8                copy_fast
+ *(.rodata .rodata.*)
+                0x080000fc                        . = ALIGN (0x4)
+
+.glue_7         0x080000fc        0x0
+ .glue_7        0x080000fc        0x0 linker stubs
+
+.glue_7t        0x080000fc        0x0
+ .glue_7t       0x080000fc        0x0 linker stubs
+
+.vfp11_veneer   0x080000fc        0x0
+ .vfp11_veneer  0x080000fc        0x0 linker stubs
+
+.v4_bx          0x080000fc        0x0
+ .v4_bx         0x080000fc        0x0 linker stubs
+
+.iplt           0x080000fc        0x0
+ .iplt          0x080000fc        0x0 obj/start.o
+
+.rel.dyn        0x080000fc        0x0
+ .rel.iplt      0x080000fc        0x0 obj/start.o
+
+.ARM.exidx
+ *(.ARM.exidx*)
+
+.data           0x20000000        0x0 load address 0x080000fc
+                0x20000000                        _sdata = .
+ *(.data .data.*)
+                0x20000000                        . = ALIGN (0x4)
+                0x20000000                        _edata = .
+                0x080000fc                        _sidata = LOADADDR (.data)
+
+.igot.plt       0x20000000        0x0 load address 0x080000fc
+ .igot.plt      0x20000000        0x0 obj/start.o
+
+.bss            0x20000000       0x20 load address 0x080000fc
+                0x20000000                        _sbss = .
+ *(.bss .bss.* COMMON)
+ .bss.g_sink    0x20000000       0x20 obj/start.o
+                0x20000000                g_sink
+                0x20000020                        . = ALIGN (0x4)
+                0x20000020                        _ebss = .
+                0x20000020                        end = .
+OUTPUT(app.elf elf32-littlearm)
+LOAD linker stubs
+
+.debug_info     0x00000000      0x38f
+ .debug_info    0x00000000      0x15f obj/start.o
+ .debug_info    0x0000015f      0x114 obj/main.o
+ .debug_info    0x00000273       0xf9 obj/arch/isr.o
+ .debug_info    0x0000036c       0x23 obj/arch/copy.o
+
+.debug_abbrev   0x00000000      0x279
+ .debug_abbrev  0x00000000       0xe1 obj/start.o
+ .debug_abbrev  0x000000e1       0xd1 obj/main.o
+ .debug_abbrev  0x000001b2       0xb5 obj/arch/isr.o
+ .debug_abbrev  0x00000267       0x12 obj/arch/copy.o
+
+.debug_loclists
+                0x00000000       0xac
+ .debug_loclists
+                0x00000000       0x46 obj/start.o
+ .debug_loclists
+                0x00000046       0x20 obj/main.o
+ .debug_loclists
+                0x00000066       0x46 obj/arch/isr.o
+
+.debug_aranges  0x00000000       0x90
+ .debug_aranges
+                0x00000000       0x20 obj/start.o
+ .debug_aranges
+                0x00000020       0x20 obj/main.o
+ .debug_aranges
+                0x00000040       0x28 obj/arch/isr.o
+ .debug_aranges
+                0x00000068       0x28 obj/arch/copy.o
+
+.debug_rnglists
+                0x00000000       0x58
+ .debug_rnglists
+                0x00000000       0x13 obj/start.o
+ .debug_rnglists
+                0x00000013       0x13 obj/main.o
+ .debug_rnglists
+                0x00000026       0x19 obj/arch/isr.o
+ .debug_rnglists
+                0x0000003f       0x19 obj/arch/copy.o
+
+.debug_line     0x00000000      0x2e0
+ .debug_line    0x00000000       0xfe obj/start.o
+ .debug_line    0x000000fe       0xa7 obj/main.o
+ .debug_line    0x000001a5       0xdd obj/arch/isr.o
+ .debug_line    0x00000282       0x5e obj/arch/copy.o
+
+.debug_str      0x00000000      0x1bc
+ .debug_str     0x00000000      0x1bc obj/start.o
+                                0x19e (size before relaxing)
+ .debug_str     0x000001bc      0x170 obj/main.o
+ .debug_str     0x000001bc      0x16e obj/arch/isr.o
+ .debug_str     0x000001bc       0x41 obj/arch/copy.o
+
+.comment        0x00000000       0x26
+ .comment       0x00000000       0x26 obj/start.o
+                                 0x27 (size before relaxing)
+ .comment       0x00000026       0x27 obj/main.o
+ .comment       0x00000026       0x27 obj/arch/isr.o
+
+.ARM.attributes
+                0x00000000       0x32
+ .ARM.attributes
+                0x00000000       0x34 obj/start.o
+ .ARM.attributes
+                0x00000034       0x34 obj/main.o
+ .ARM.attributes
+                0x00000068       0x34 obj/arch/isr.o
+ .ARM.attributes
+                0x0000009c       0x22 obj/arch/copy.o
+
+.debug_frame    0x00000000       0x84
+ .debug_frame   0x00000000       0x28 obj/start.o
+ .debug_frame   0x00000028       0x2c obj/main.o
+ .debug_frame   0x00000054       0x30 obj/arch/isr.o
+
+.debug_line_str
+                0x00000000       0x35
+ .debug_line_str
+                0x00000000       0x35 obj/arch/copy.o

@@ -14,7 +14,7 @@ Everything shown comes from the binary. The few things a binary cannot tell
 memviz never guesses a location: if the compiler removed something, memviz
 shows it as **optimised away**.
 
-The commands `memviz presence` and `memviz tz` are **experimental: gate failed, see limits** in their sections.
+The commands `memviz presence` and `memviz tz` are **experimental: both failed two blind tests, see limits** in their sections. They stay experimental and no further scored round is planned: use them as hints, never as proof of absence.
 
 ## Install
 
@@ -74,9 +74,9 @@ tables into `<details>` blocks. Complete GitHub Actions and GitLab CI jobs are i
 
 ## Is this function in the image? `memviz presence` (experimental)
 
-> **Experimental: gate failed, see limits.** The first blind test of this command failed (false `absent`
-> answers and crashes, see "Honest limits"). The causes are fixed, but no independent test has passed since.
-> Do not use an answer as the only evidence for a security statement.
+> **Experimental: gate failed twice, see limits.** Two blind tests of this command failed (false `absent`
+> answers and crashes, see "Honest limits"). No further scored round is planned. Use an answer as a hint,
+> never as proof of absence, and not as the only evidence for a security statement.
 
 ```
 memviz presence --elf build/app.elf --map build/app.map --function parse_tlv:lib/tlv.c --function other_fn
@@ -123,14 +123,29 @@ Honest limits:
   the version before this one gave 10 false `absent` answers from 6 inputs, 3 `present` answers for the wrong file,
   and 62 crashes. The corpus is now in `tests/fixtures/blind` and gives 0 / 0 / 0, but the fix was made with these
   cases at hand, so this is a regression test and not a measurement.
+* **Second blind test, 24 Dec 2026: failed again.** The version after the first fix was run once by another person on
+  115 images (1947 questions; 1164 about functions that are in a valid image) and 121 damaged inputs. Result: 11 false
+  `absent` answers from 8 images, on 1164 questions (7 of the 11 are limits listed below, 4 were not); 0 false `absent`
+  on the damaged inputs; no traceback. `absent` was proven for 225 of 773 functions that are not in the image (29 %); the
+  rest stayed `inconclusive`. Static functions, `#ifdef`-ed functions and unused header functions are nearly always
+  `inconclusive`. The four answers that were not documented: a file renamed by `-ffile-prefix-map` whose object has a hash
+  name, while the answer's own evidence showed the function linked from another file (3 answers), and assembly built with
+  `-g` whose local label was removed by `-Wl,-x` while a C function of the same name was discarded (1 answer). Both
+  classes now give `inconclusive`: `object_not_linked` is not claimed when a function of that name is linked from
+  another file, and an assembly unit with no local symbols in the symbol table blocks `absent` for a bare name or an
+  assembly file. On the test corpus this turns the 4 undocumented answers into `inconclusive` and costs 2 of the 225 correct `absent` answers (223 remain). This was changed after the test and without a new scored round, so it is not a measurement. Known
+  false-`absent` classes that remain (documented, not fixed): see the next item.
 * The rule was also measured by its source project (fwvex) on 12 Zephyr/MCUboot CVEs, 64 images,
   gcc 14.3.1, no LTO, not stripped, one board. That gate FAILED its pre-registered floor as well: of 4
   default-app images where the oracle said the function is not in the image, only 1 was reported
   absent; a linked object with a static function that has no symbol and no section (possibly
   inlined or folded) is `inconclusive(possible_inline)` by design. No function that is in an image was
   reported absent (0 of 28 rows, 95% upper bound about 10%).
-* Not detected: a function that a macro renames in its source file, when the question has no `:FILE.c` and another
-  function with the original name was discarded; code that was compiled under another file name *and* renamed; compiler output that was assembled
+* Not detected (can give a false `absent`): a function that a macro, `-D` or token pasting renames in its source file, when the
+  question has no `:FILE.c` and another function with the original name was discarded; code that was compiled from standard
+  input and renamed; code that was compiled under another file name *and* renamed; a renamed file whose object has another
+  name, when no other function of that name is linked (the other-file case above is now `inconclusive`); an assembly label that
+  is not in the symbol table for a reason other than `-Wl,-x` (a `.L` label, `strip`); compiler output that was assembled
   later with `-g` and has no `.comment` section; machine code stored as data (a second image, a binary blob);
   files whose damage still looks like valid debug info.
 * `absent` needs a GNU ld map and an unstripped ELF. armlink, IAR, lld and gold maps are not read here. Without
@@ -142,8 +157,8 @@ Honest limits:
 
 ## TrustZone-M boundary lint: `memviz tz` (experimental)
 
-> **Experimental: gate failed, see limits.** The first blind test of this command failed (an unsafe `ok`, see
-> "Honest limits"). The cause is fixed, but no independent test has passed since.
+> **Experimental: gate failed twice, see limits.** Two blind tests of this command failed (an unsafe `ok`, then a
+> hang on a damaged file, see "Honest limits"). No further scored round is planned. Use it as a hint, never as proof.
 
 ```
 memviz tz --elf build/secure.elf
@@ -179,6 +194,14 @@ Honest limits:
   unsafe: with `-g1`, which does not record parameters, a pointer parameter was reported as "no pointer
   parameter" and the verdict was `no_findings`. Reduced (`-g1`), split, damaged or missing debug info is now `not_checked`.
   The corpus is in `tests/fixtures/blind`; it is a regression test now, not a measurement.
+* **Second blind test, 24 Dec 2026: failed again.** On 97 valid images and 121 damaged inputs: 0 false `ok` of 88 images
+  with a seeded defect (and 0 of 107 damaged ones). 70 of the 88 defects (80 %) gave `fail` or `review` on a check for that
+  defect; the other 18 (20 %) were `not_checked` (`incomplete`: no NSC region given, stripped, pointer parameters with no,
+  reduced, split, zstd or type-unit debug info, or an assembly entry). The defects were seeded by the tester, so 80 % is
+  for this corpus and not a field detection rate. Failure: one damaged file (a `DW_AT_sibling` that points to its own
+  entry) made `tz` run for ever. Reading DWARF now rejects a child list whose offsets do not grow and has a step and time
+  budget (30 s); the file gives `not_checked` / `incomplete` and a note. `report` and the default mode use the same guard
+  (a note, or a clean error). The fix is covered by a regression test, not by a new scored round.
 * No result means that the boundary is secure. `no_findings` only says that these checks found nothing.
 * TZ-P1 cannot tell whether a pointer is checked correctly, so a pointer parameter is always `review`.
   SVC and indirect calls are not followed. Addresses passed as integers, or inside structures that a

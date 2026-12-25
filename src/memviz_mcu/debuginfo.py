@@ -11,6 +11,7 @@ import re
 from elftools.dwarf.descriptions import describe_form_class
 
 from .elfread import Binary
+from .guard import Budget, DwarfBudgetError, children, guarded  # noqa: F401  (re-exported)
 
 # sections that are a chain of units, each with a length field: (accepted versions or None)
 _CHAINS = {".debug_info": (2, 3, 4, 5), ".debug_line": (2, 3, 4, 5), ".debug_aranges": (2,), ".debug_frame": None,

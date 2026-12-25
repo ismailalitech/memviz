@@ -774,6 +774,9 @@ class Query:
             for f in lm.loads:
                 if _obj_matches(f, self.file):
                     self.blockers.append("the map loads %s but shows no section of it" % f)
+            if self.elsewhere:                  # the file may have been renamed (-ffile-prefix-map, #line, stdin, a hash name)
+                self.blockers.append("a function named %s is linked from another file (%s): the object of %s can have "
+                                     "another name there" % (fn, self.elsewhere[0][0], self.file))
             return "object_absent", "no object for %s is linked" % self.file
         return "no_section", "object for %s present but no section for %s" % (self.file, fn)
 
@@ -792,6 +795,7 @@ class Query:
 
     with_runtime = False
     names_differ = None                                     # set by _analyze
+    asm_labels_hidden = None                                # set by _analyze
 
     # -- everything that forbids the word "absent"
     def finish_blockers(self):
@@ -800,6 +804,8 @@ class Query:
         out += ds.problems + ([self.names_differ] if self.names_differ else [])
         if not _IDENT.match(fn):
             out.append("%s is not a linker symbol name; ask for the mangled name" % fn)
+        if self.asm_labels_hidden and not (self.file and re.search(r"\.(?:c|cc|cpp|cxx|c\+\+|C)$", self.file)):
+            out.append(self.asm_labels_hidden)
         if ds.split:
             out.append("split DWARF: inlined instances are in .dwo files that are not read")
         if ds.unresolved:
@@ -949,10 +955,17 @@ def _analyze(b, functions, lm, source_root):
     if lay:
         lay.cover(ds)
     differ = ds.check_symbols(b)
+    hidden = None
+    if ".symtab" in b.by_name and any(ds.units[i].asm for _, _, i in ds.code) and not any(
+            s.bind == "STB_LOCAL" and s.name and s.type not in ("STT_SECTION", "STT_FILE") for s in b.symbols):
+        hidden = ("assembly code is linked and the symbol table has no local symbols (link flag -x or strip -x): a "
+                  "label in assembly that is not a global function can be missing from it, the debug info of the "
+                  "assembler has no entry for it")
     results = []
     for fn, sf in functions:
         q = Query(b, ds, lay, fn, sf)
         q.names_differ = differ
+        q.asm_labels_hidden = hidden
         sym, sym_d = q.symtab()
         dw, dw_d = q.dwarf()
         mp, mp_d = q.map()

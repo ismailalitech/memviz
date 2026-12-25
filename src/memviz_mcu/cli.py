@@ -9,6 +9,7 @@ import sys
 
 from . import __version__, toolchains
 from .analyze import analyze_compile, analyze_elf, compare
+from .guard import DwarfBudgetError
 
 
 def _parser():
@@ -50,7 +51,10 @@ def build(args) -> dict:
     cpu = args.cpu or "cortex-m4"
     if args.elf:
         src = args.sources[0] if args.sources else None
-        return analyze_elf(args.elf, src, args.src_root, args.cpu, args.ld, args.mapfile)
+        try:
+            return analyze_elf(args.elf, src, args.src_root, args.cpu, args.ld, args.mapfile)
+        except DwarfBudgetError as e:               # a looping child list, or too much DWARF: stop with a clean error
+            raise SystemExit(f"memviz: {args.elf}: the DWARF cannot be read ({e})")
     if not args.sources:
         raise SystemExit("memviz: give a C file (or --elf app.elf)")
     if args.compare:

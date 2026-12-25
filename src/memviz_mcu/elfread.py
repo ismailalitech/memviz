@@ -16,6 +16,8 @@ from elftools.elf.relocation import RelocationSection
 from elftools.dwarf.dwarf_expr import DWARFExprParser
 from elftools.dwarf.locationlists import LocationParser, LocationEntry, LocationExpr
 
+from . import guard
+
 SHF_WRITE = 0x1
 SHF_ALLOC = 0x2
 SHF_EXECINSTR = 0x4
@@ -281,7 +283,7 @@ def type_size(t, addr_size=4, depth=0):
         if el is None:
             return None
         n = 1
-        for sub in t.iter_children():
+        for sub in guard.children(t):
             if sub.tag == "DW_TAG_subrange_type":
                 a = sub.attributes
                 if "DW_AT_count" in a and isinstance(a["DW_AT_count"].value, int):
@@ -325,7 +327,7 @@ def type_name(t, depth=0) -> str:
         return type_name(inner, depth + 1) + " *"
     if tag == "DW_TAG_array_type":
         dims = ""
-        for sub in t.iter_children():
+        for sub in guard.children(t):
             if sub.tag == "DW_TAG_subrange_type":
                 a = sub.attributes
                 if "DW_AT_count" in a and isinstance(a["DW_AT_count"].value, int):
@@ -457,7 +459,7 @@ class DwarfReader:
         return line, f
 
     def _walk(self, die, scope, frame_base, func_die=None):
-        for child in die.iter_children():
+        for child in guard.children(die):
             tag = child.tag
             if tag == "DW_TAG_subprogram":
                 self._subprogram(child)
@@ -517,7 +519,7 @@ class DwarfReader:
         nsrn = 0
         idx = 0
         hard = "hard" in getattr(self, "float_abi", "")
-        for c in die.iter_children():
+        for c in guard.children(die):
             if c.tag != "DW_TAG_formal_parameter":
                 continue
             t = _type_die(c)
@@ -846,5 +848,6 @@ class DwarfReader:
 def read_placements(binary: Binary, float_abi: str = "") -> tuple[list[Placement], dict, str]:
     r = DwarfReader(binary)
     r.float_abi = float_abi
-    out = r.run()
+    with guard.guarded():
+        out = r.run()
     return out, r.typedefs, getattr(r, "producer", "")
